@@ -67,3 +67,17 @@ def test_total_cost_adds_entropy_term():
     ent = extras(rects, 1.5, Params(w_entropy=10.0)).entropy
     assert 0.0 < ent < 1.0
     assert math.isclose(c1 - c0, 10.0 * (1.0 - ent))
+
+
+def test_stagger_tolerance():
+    from collage.layout import distinct_positions
+
+    assert distinct_positions([0.0, 0.04, 10.0, 10.3, 20.0]) == 4  # exact: 0 and 0.04 round together
+    assert distinct_positions([0.0, 0.04, 10.0, 10.3, 20.0], tol=3.0) == 3
+    # two columns whose edges are offset by 0.5 cm: 'staggered' only without a tolerance
+    frames = mk((10, 10), (10, 10.5), (10, 10), (10, 10))
+    t = ["V", ["H", 0, 2], ["H", 1, 3]]
+    rects, W, H = place(t, frames, 2.0, Params())
+    exact = extras(rects, 2.0, Params()).stagger
+    tol = extras(rects, 2.0, Params(stagger_tol=3.0)).stagger
+    assert tol < exact

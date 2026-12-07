@@ -51,6 +51,12 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--large-min-dist", type=float, default=70.0, help="wanted centre distance of large frames (cm)")
     ap.add_argument("--entropy", type=float, default=0.0,
                     help="weight of the irregularity ('entropy') term; 0 = off, 40 is a good start")
+    ap.add_argument("--stagger-tol", type=float, default=0.0,
+                    help="entropy: frame edges closer than this (cm) count as aligned (default 0 = exact); "
+                         "use e.g. 3 with a large --entropy so that tiny offsets do not count as irregularity")
+    ap.add_argument("--notch-weight", type=float, default=3.0,
+                    help="weight of border notches in the search cost (raise it to keep the outer border clean, "
+                         "e.g. together with a large --entropy)")
     ap.add_argument("--runs", type=int, default=32, help="independent annealing runs")
     ap.add_argument("--iters", type=int, default=1_000_000, help="iterations per run (ignored with --minutes)")
     ap.add_argument("--minutes", type=float, default=None,
@@ -127,6 +133,10 @@ def main(argv: list[str] | None = None) -> int:
                        "large_apart": args.large_apart, "large_min_dist": args.large_min_dist})
     if args.entropy:
         params["entropy"] = args.entropy
+    if args.notch_weight != 3.0:
+        params["notch_weight"] = args.notch_weight
+    if args.stagger_tol:
+        params["stagger_tol"] = args.stagger_tol
     if is_toml:
         params.update({"inventory": args.xlsx, "scenario": args.scenario})
     if args.max_frames is not None:

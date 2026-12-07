@@ -28,7 +28,9 @@ from .render import (TIMES, Layout, _colors, _esc, _layout_page, _preamble, comp
 from .search import Candidate
 
 PARADIGM_ORDER = ["free-gap", "per-run-gap", "proportional", "gap-5", "linear-cost", "free-gap-s1",
-                  "large-apart", "entropy", "large-entropy"]
+                  "large-apart", "entropy", "large-entropy", "wild", "wilder"]
+WILD = ("wild", "wilder")  # paradigms of scripts/run_lomviken_wild.sh
+WILD_MAX_DEV = 3.0  # a wild layout may deviate this much from the nominal gap (cm)
 GOOD, OK = 1.5, 3.0  # score thresholds for "works well" (max. deviation ~1 cm) / "acceptable" (~2-2.5 cm)
 CALM_GAP = 6.0  # the brief expected nominal gaps of 3-6 cm; every block shows at least one layout within that
 
@@ -149,7 +151,9 @@ def _rank_layouts(layouts: list[Layout], p: Params) -> list[Layout]:
     return sorted(best.values(), key=lambda L: rank_key(L, p))
 
 
-def load_model(root: Path) -> Model:
+def load_model(root: Path, stagger_tol: float = 3.0) -> Model:
+    """Load every run below ``root``. Entropy is measured the same way for all of them: frame edges closer than
+    ``stagger_tol`` cm count as aligned (whatever tolerance a run was searched with)."""
     paths = sorted(root.rglob("candidates.json"))
     if not paths:
         raise SystemExit(f"no candidates.json below {root}")
@@ -169,7 +173,8 @@ def load_model(root: Path) -> Model:
         a = data["args"]
         if not (a.get("max_frames") and a.get("max_frames") == a.get("min_frames")):
             per_target.setdefault(a["target"], set()).add(d.name)
-    main_targets = sorted([t for t, ps in per_target.items() if len(ps) > 1], key=lambda t: -parse_size(t)[0])
+    main_targets = sorted([t for t, ps in per_target.items() if len(ps - set(WILD)) > 1],
+                          key=lambda t: -parse_size(t)[0])
     scan_targets = sorted([t for t in per_target if t not in main_targets],
                           key=lambda t: (-parse_size(t)[0], -parse_size(t)[1]))
 
@@ -181,7 +186,7 @@ def load_model(root: Path) -> Model:
         sc = a.get("scenario") or cfg.default_scenario
         fixed = a.get("max_frames") if a.get("max_frames") and a.get("max_frames") == a.get("min_frames") else None
         kind = "count" if fixed else ("main" if a["target"] in main_targets else "scan")
-        p = params_from_args(a, n_types=n_types, types=types[sc])
+        p = replace(params_from_args(a, n_types=n_types, types=types[sc]), stagger_tol=stagger_tol)
         run = Run(d, a, sc, a["target"], d.name, kind, p, fixed, n_candidates=len(data["candidates"]))
         built = [build_layout(Candidate(c["tree"], c["g"], c["cost"], c["run"]), frames[sc], p)
                  for c in data["candidates"]]
@@ -459,6 +464,8 @@ def title_page(m: Model, title: str, when: date, n_pages: int) -> str:
     targets = ", ".join(target_text(t) for t in m.main_targets)
     scans = ", ".join(target_text(t) for t in m.scan_targets)
     n_runs = len(m.runs)
+    wild_txt = (", plus two paradigms with a much stronger irregularity reward (wild, wilder)"
+                if any(r.paradigm in WILD for r in m.runs) else "")
     return rf"""\thispagestyle{{empty}}
 \vspace*{{10mm}}
 \begin{{center}}
@@ -473,8 +480,9 @@ An alternative to the report for the existing frames (\emph{{Bilderwand (existin
 all frames are replaced by one model, {tex_text(cfg.frame)} (aluminium, matt silver, narrow profile), and the
 photos fill their frames edge to edge. The goal is a calmer wall with fewer, larger photos: there is no bonus
 for using more frames any more. Scenarios: {sc_lines}. Every scenario was searched for the target sizes {targets} cm with
-the nine paradigms of the existing-frames report and, with the baseline paradigm only, for {scans} cm;
-{n_runs} search configurations in total. Section~\ref{{sec:shopping}} is the shopping list of every layout in this document,
+the nine paradigms of the existing-frames report{wild_txt} and, with the baseline paradigm only, for {scans} cm;
+{n_runs} search configurations in total. Section~\ref{{sec:wild}} collects the most irregular (``wild'') layouts that keep a
+clean border. Section~\ref{{sec:shopping}} is the shopping list of every layout in this document,
 section~\ref{{sec:assumptions}} the assumptions, sections~\ref{{sec:scenarios}}--\ref{{sec:count}} compare scenarios, target sizes and frame counts, section~\ref{{sec:paradigms}} the paradigms,
 section~\ref{{sec:combined}} ranks all layouts together and the remaining sections show the best layouts of each scenario at scale
 1:10 with labels, red marks for gaps that deviate from the nominal gap and hanging coordinates.
@@ -576,8 +584,10 @@ def assumptions_section(m: Model) -> str:
         + rf"The large-frame paradigms keep requiring {large.large_min}--{large.large_max} of them, at least "
           rf"{fmt(large.large_min_dist)} cm apart (centres); section~\ref{{sec:paradigms}} checks whether that still makes sense."
         if large else r"\textbf{Large frames}: no large-frame paradigm was run.",
-        rf"\textbf{{Entropy}} normalises the format mix by the {cfg.n_formats} formats of all scenarios, so the values are "
-        r"comparable between the scenarios of this report (not with the existing-frames report, which used 9 formats).",
+        rf"\textbf{{Entropy}} normalises the format mix by the {cfg.n_formats} formats of all scenarios, and its "
+        rf"\emph{{stagger}} share counts frame edges less than {fmt(m.rank_p.stagger_tol)} cm apart as aligned (offsets of a few "
+        r"mm look sloppy, not irregular). The values are comparable between all layouts of this report, but not with the "
+        r"existing-frames report (9 formats, exact edge positions).",
         rf"\textbf{{Target sizes}} are searched with $\pm${fmt(a.get('tol', 10))} cm tolerance (as before; up to "
         rf"{fmt(a.get('tol', 10) + a.get('hard_margin', 10))} cm off is allowed at a steep cost). A layout can therefore "
         r"come out a few cm outside the window when that is the only way to keep the gaps uniform; its actual size is "
@@ -786,6 +796,9 @@ PARADIGM_TEXT = {
     "entropy": "Rewards an irregular constellation (format mix, different neighbours, staggered edges, few through-lines), "
                "weight {ent}.",
     "large-entropy": "Both of the above.",
+    "wild": "Much stronger irregularity reward (entropy weight {wild}) and {wn}$\\times$ more expensive border notches: "
+            "a wild arrangement inside a clean border, paid for with less uniform gaps.",
+    "wilder": "As wild, entropy weight {wilder}.",
 }
 
 
@@ -794,11 +807,15 @@ def paradigm_section(m: Model) -> str:
     a = r0.args
     gfix = next((r.args.get("gap") for r in m.runs if r.args.get("gap") is not None), None)
     lp = next((r for r in m.runs if r.params.large_apart), None)
-    ent = next((r.args.get("entropy") for r in m.runs if r.args.get("entropy")), None)
+    ent = next((r.args.get("entropy") for r in m.runs if r.paradigm == "entropy" and r.args.get("entropy")), None)
+    wild = {w: next((r.args.get("entropy") for r in m.runs if r.paradigm == w), None) for w in WILD}
+    wn = next((r.args.get("notch_weight", 3.0) / 3.0 for r in m.runs if r.paradigm in WILD), None)
     vals = dict(gmin=fmt(a.get("gap_min", 3)), gmin2=fmt(a.get("gap_min", 3) + a.get("gap_step", 0.5)),
                 gmax=fmt(a.get("gap_max", 10)), gfix=fmt(gfix) if gfix is not None else "?",
                 lmin=lp.params.large_min if lp else "?", lmax=lp.params.large_max if lp else "?",
-                ldist=fmt(lp.params.large_min_dist) if lp else "?", ent=fmt(ent) if ent else "?")
+                ldist=fmt(lp.params.large_min_dist) if lp else "?", ent=fmt(ent) if ent else "?",
+                wild=fmt(wild["wild"]) if wild["wild"] else "?", wilder=fmt(wild["wilder"]) if wild["wilder"] else "?",
+                wn=fmt(wn) if wn else "?")
     paradigms = [p for p in PARADIGM_ORDER if any(r.paradigm == p and r.kind == "main" for r in m.runs)]
     paradigms += sorted({r.paradigm for r in m.runs if r.kind == "main"} - set(paradigms))
     cols_st = [(s, t) for s in m.scenarios for t in m.main_targets]
@@ -940,7 +957,88 @@ def layout_extra(e: Entry, m: Model) -> str:
 """
 
 
-def layout_pages(blocks, counts: dict[int, Entry | None], m: Model, thr: float) -> str:
+def clean_border(L: Layout) -> bool:
+    return L.metrics.notch_len < 1e-6 and L.metrics.corners == 4
+
+
+def select_wild(m: Model, k: int, max_dev: float) -> dict[str, list[Entry]]:
+    """Per scenario the k most irregular layouts with a clean border and gaps within ``max_dev`` of the nominal gap.
+
+    Sorted by entropy (2 decimals), then score; re-arrangements of the same wall are shown once. Layouts that
+    already have a page keep it; the others get the IDs S1-W1, S1-W2, ...
+    """
+    out: dict[str, list[Entry]] = {}
+    for sc in m.scenarios:
+        pool = [e for e in m.entries if e.scenario == sc and clean_border(e.L) and e.L.metrics.max_dev <= max_dev + 1e-9]
+        pool.sort(key=lambda e: (-round(e.L.metrics.extras.entropy, 2), badness(e.L)))
+        chosen, fams = [], set()
+        for e in pool:
+            if len(chosen) >= k:
+                break
+            if family(e.L) in fams:
+                continue
+            fams.add(family(e.L))
+            chosen.append(e)
+        n = 0
+        for e in chosen:
+            if not e.key:
+                n += 1
+                e.key = f"{sc}-W{n}"
+        out[sc] = chosen
+    return out
+
+
+def wild_section(m: Model, wild: dict[str, list[Entry]], max_dev: float, thr: float) -> str:
+    runs = [r for r in m.runs if r.paradigm in WILD]
+    weights = sorted({r.args.get("entropy") for r in runs if r.args.get("entropy")})
+    nw = sorted({r.args.get("notch_weight", 3.0) for r in runs})
+    if runs:
+        src = (rf"Most of them come from the paradigms wild and wilder (entropy weight {' and '.join(fmt(w) for w in weights)} "
+               rf"instead of 40, border notches {' / '.join(fmt(x / 3.0) for x in nw)}$\times$ as expensive), but every "
+               r"layout of every run is a candidate.")
+    else:
+        src = (r"The wild paradigms (\texttt{scripts/run\_lomviken\_wild.sh}) have not been run yet, so these come from the "
+               r"existing runs (mainly the entropy paradigms); run the script for much wilder candidates.")
+    out = [rf"""\section{{Wild layouts: more entropy, clean border}}\label{{sec:wild}}
+The most irregular layouts of each scenario that still have a clean outer border (no notch, all four corners filled)
+and whose gaps deviate by at most {fmt(max_dev)} cm from the nominal gap, sorted by entropy. {src}
+\emph{{Entropy}} is the mean of four shares in $[0, 1]$: \emph{{mix}} -- how evenly the formats are used (relative to all
+{m.cfg.n_formats} formats), \emph{{variety}} -- neighbours with different formats, \emph{{stagger}} -- frame edges that do not
+line up (edges less than {fmt(m.rank_p.stagger_tol)} cm apart count as aligned), \emph{{lines}} -- 1 for a single straight gap
+line across the whole wall, 0 for five or more. For comparison, the
+best-scoring layout of each scenario is given below its table. Wild layouts trade some gap uniformity for irregularity,
+so their score is higher (worse) than that of the calm layouts.
+"""]
+    for sc in m.scenarios:
+        es = wild.get(sc, [])
+        if not es:
+            continue
+        rows = []
+        for e in es:
+            mm, x = e.L.metrics, e.L.metrics.extras
+            rows.append(" & ".join([link(e), size_text(e.L), fmt(e.L.g), str(len(e.L.rects)), f"{mm.max_dev:.1f}",
+                                    f"{mm.mean_dev:.2f}", rf"\bfseries {x.entropy:.2f}",
+                                    f"{x.type_mix:.2f} / {x.variety:.2f} / {x.stagger:.2f} / {x.lines:.2f}",
+                                    str(x.through_lines), str(e.L.reprints or "--"), f"{badness(e.L):.2f}",
+                                    rf"{{\scriptsize {found_text(e, limit=2)}}}"]) + r" \\")
+        best = min((e for e in m.entries if e.scenario == sc), key=lambda e: m.key(e.L))
+        bx = best.L.metrics.extras
+        head = ("layout & size (cm) & gap & frames & max dev & mean dev & entropy & mix / variety / stagger / lines & "
+                "through & reprints & score & found by")
+        out.append(rf"""\subsection{{{sc}: {tex_text(m.cfg.scenarios[sc].get('description', ''))}}}
+{_table("l l r r r r r l r r r l", head, rows)}\\[3pt]
+{{\small Best-scoring {sc} layout for comparison: {link(best)} ({size_text(best.L)} cm), entropy {bx.entropy:.2f}
+({bx.type_mix:.2f} / {bx.variety:.2f} / {bx.stagger:.2f} / {bx.lines:.2f}, {bx.through_lines} through-lines), score {badness(best.L):.2f}.}}
+
+\vspace{{8pt}}
+{_gallery([(e, link(e)) for e in es], m, per_row=4, mm_per_cm=0.3)}
+\clearpage
+""")
+        out += [page(e, m, thr) for e in es if "-W" in e.key]
+    return "\n".join(out)
+
+
+def layout_pages(blocks, counts: dict[int, Entry | None], m: Model, thr: float, wild_tex: str = "") -> str:
     out = []
     current = None
     for sc, head, target, entries in blocks:
@@ -968,6 +1066,7 @@ are skipped. {len(pool)} distinct {sc} layouts were found in total.
 """)
         for e in entries:
             out.append(page(e, m, thr))
+    out.append(wild_tex)
     extra = [e for e in counts.values() if e is not None and e.key.startswith("N")]
     if extra:
         out.append(rf"""\section{{Frame-count layouts}}\label{{sec:countpages}}
@@ -996,16 +1095,20 @@ def assign_count_keys(counts: dict[int, Entry | None]) -> None:
             e.key = f"N{n}"
 
 
-def write_tex(path: Path, m: Model, title: str, when: date, k_main: int, k_scan: int, top: int, thr: float) -> list[Entry]:
+def write_tex(path: Path, m: Model, title: str, when: date, k_main: int, k_scan: int, top: int, thr: float,
+              k_wild: int = 4, wild_max_dev: float = WILD_MAX_DEV) -> list[Entry]:
     blocks = select_pages(m, k_main, k_scan)
     counts = count_entries(m)
     assign_count_keys(counts)
-    pages = [e for _, _, _, es in blocks for e in es] + [e for e in counts.values() if e and e.key.startswith("N")]
+    wild = select_wild(m, k_wild, wild_max_dev)
+    pages = ([e for _, _, _, es in blocks for e in es] + [e for es in wild.values() for e in es if "-W" in e.key]
+             + [e for e in counts.values() if e and e.key.startswith("N")])
+    wild_tex = wild_section(m, wild, wild_max_dev, thr)
     pre = _preamble(m.types[m.base], report=True, header=title).replace(
         r"\begin{document}", "\\usepackage{longtable}\n\\setcounter{tocdepth}{3}\n\\begin{document}")
     parts = [pre, title_page(m, title, when, len(pages)), shopping_section(m, pages, counts), assumptions_section(m),
              scenario_section(m), target_section(m), count_section(m, counts), paradigm_section(m),
-             combined_section(m, top), layout_pages(blocks, counts, m, thr), "\\end{document}\n"]
+             combined_section(m, top), layout_pages(blocks, counts, m, thr, wild_tex), "\\end{document}\n"]
     path.write_text("\n".join(parts), encoding="utf-8")
     return pages
 
@@ -1052,11 +1155,16 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--per-target", type=int, default=4, help="layout pages per scenario and main target size")
     ap.add_argument("--per-scan", type=int, default=3, help="layout pages per scenario for the other target sizes")
     ap.add_argument("--top", type=int, default=30, help="rows in the combined ranking")
+    ap.add_argument("--wild", type=int, default=4, help="wild layouts (most entropy, clean border) per scenario")
+    ap.add_argument("--stagger-tol", type=float, default=3.0,
+                    help="entropy: frame edges closer than this (cm) count as aligned, for every layout")
+    ap.add_argument("--wild-max-dev", type=float, default=WILD_MAX_DEV,
+                    help="largest gap deviation (cm) a wild layout may have")
     ap.add_argument("--annotate-threshold", type=float, default=0.25)
     ap.add_argument("--no-compile", action="store_true")
     args = ap.parse_args(argv)
 
-    m = load_model(Path(args.root))
+    m = load_model(Path(args.root), args.stagger_tol)
     print(f"{len(m.runs)} runs, {len(m.entries)} distinct layouts; main targets {m.main_targets}, "
           f"scan {m.scan_targets}", file=sys.stderr)
     for sc in m.scenarios:
@@ -1070,7 +1178,8 @@ def main(argv: list[str] | None = None) -> int:
     out.mkdir(parents=True, exist_ok=True)
     tex = out / f"{args.name}.tex"
     when = date.fromisoformat(args.date) if args.date else date.today()
-    pages = write_tex(tex, m, args.title, when, args.per_target, args.per_scan, args.top, args.annotate_threshold)
+    pages = write_tex(tex, m, args.title, when, args.per_target, args.per_scan, args.top, args.annotate_threshold,
+                      args.wild, args.wild_max_dev)
     write_json(out / f"{args.name}.json", m, pages)
     print(f"wrote {tex} and {out / (args.name + '.json')} ({len(pages)} layout pages)", file=sys.stderr)
     pdf = None if args.no_compile else compile_pdf(tex)

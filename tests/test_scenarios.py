@@ -101,11 +101,19 @@ def _run(d: Path, scenario: str, target: str, cands: list[dict], **extra) -> Non
     (d / "candidates.json").write_text(json.dumps({"args": args, "candidates": cands}))
 
 
+def test_notch_weight_from_args():
+    assert params_from_args({}).w_notch == 3.0
+    assert params_from_args({"notch_weight": 15.0}).w_notch == 15.0
+
+
 def test_scenario_report(tmp_path):
     root = tmp_path / "lomviken"
     grid = {"tree": ["H", ["V", 9, 10], ["V", 7, 8]], "g": 4.0, "cost": 0.0, "run": 0}
-    _run(root / "S1/180x120/free-gap", "S1", "180x120", [grid])
-    _run(root / "S1/180x120/entropy", "S1", "180x120", [grid], entropy=40.0)
+    pair = {"tree": ["V", 9, 10], "g": 4.0, "cost": 0.0, "run": 1}  # clean border, but no format mix
+    mixed = {"tree": ["V", ["H", 0, 1], 11], "g": 4.0, "cost": 0.0, "run": 2}  # 22.5 + 4 + 22.5 < 51.5: notch
+    _run(root / "S1/180x120/free-gap", "S1", "180x120", [grid, pair])
+    _run(root / "S1/180x120/entropy", "S1", "180x120", [grid, mixed], entropy=40.0)
+    _run(root / "S1/165x90/wild", "S1", "165x90", [pair], entropy=120.0, notch_weight=15.0)
     squares = {"tree": ["H", ["V", 12, 13], ["V", 14, 15]], "g": 3.0, "cost": 0.0, "run": 0}
     _run(root / "S2/180x120/free-gap", "S2", "180x120", [squares, grid])  # grid: no square -> an S1 layout
     _run(root / "S2/180x120/entropy", "S2", "180x120", [squares], entropy=40.0)
@@ -118,7 +126,14 @@ def test_scenario_report(tmp_path):
     data = json.loads((out / "Bilderwand-LOMVIKEN.json").read_text())
     by_key = {d["key"]: d for d in data["layouts"]}
     assert by_key["S2-1"]["reprints"] == 4 and by_key["S2-1"]["shopping"]["lomviken"]["32x32"] == 4
-    s1 = by_key["S1-1"]
-    assert s1["scenario"] == "S1" and s1["reprints"] == 0
+    s1 = next(d for d in data["layouts"] if d["scenario"] == "S1" and len(d["frames"]) == 4)  # the grid
+    assert s1["reprints"] == 0
     assert {f["scenario"] for f in s1["found_by"]} == {"S1", "S2"}  # the S2 run's square-free layout counts as S1
     assert s1["shopping"]["lomviken"] == {"21x30": 0, "30x40": 2, "40x50": 2, "32x32": 0}
+    # wild section: clean-border layouts only; the wild paradigm alone does not make 165x90 a main target
+    assert r"\section{Wild layouts: more entropy, clean border}" in tex
+    m = scenarios.load_model(root)
+    assert m.main_targets == ["180x120"] and "165x90" in m.scan_targets
+    wild = scenarios.select_wild(m, 4, 3.0)
+    assert wild["S1"] and all(scenarios.clean_border(e.L) for es in wild.values() for e in es)
+    assert any(r.paradigm == "wild" for r in m.runs)

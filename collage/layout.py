@@ -54,6 +54,7 @@ class Params:
     large_min_dist: float = 70.0  # wanted minimum centre distance between large frames (cm)
     w_dist: float = 0.5  # per cm the closest pair of large frames falls short of large_min_dist
     w_entropy: float = 0.0  # weight of (1 - entropy); 0 = off
+    stagger_tol: float = 0.0  # entropy 'stagger': edges closer than this (cm) count as aligned; 0 = exact (0.1 cm)
     # fewer-frames walls and optional reprints (LOMVIKEN scenarios); defaults keep the original behaviour
     prefer_more_frames: bool = True  # ranking: among equally good layouts prefer more frames
     reprint_cost: float = 0.0  # cost per reprinted photo used (a reprint must earn its place)
@@ -499,6 +500,18 @@ def through_lines(rects: list[Rect]) -> int:
     return _breaks([(r.x, r.x2) for r in rects]) + _breaks([(r.y, r.y2) for r in rects])
 
 
+def distinct_positions(values: list[float], tol: float = 0.0) -> int:
+    """Number of distinct edge positions; with ``tol`` > 0, positions closer than ``tol`` count as one line.
+
+    With tol = 0 positions are compared after rounding to 0.1 cm (the original definition). A tolerance keeps
+    tiny offsets (a few mm of absorbed slack) from counting as "staggered": they look sloppy, not irregular.
+    """
+    if tol <= 0:
+        return len({round(v, 1) for v in values})
+    vs = sorted(values)
+    return 1 + sum(1 for a, b in zip(vs, vs[1:]) if b - a > tol) if vs else 0
+
+
 def extras(rects: list[Rect], g: float, p: Params) -> Extras:
     x = Extras()
     n = len(rects)
@@ -527,9 +540,9 @@ def extras(rects: list[Rect], g: float, p: Params) -> Extras:
     if pairs:
         diff = sum(1 for i, j, _ in pairs if (rects[i].w, rects[i].h) != (rects[j].w, rects[j].h))
         x.variety = diff / len(pairs)
-    ex = {round(v, 1) for r in rects for v in (r.x, r.x2)}
-    ey = {round(v, 1) for r in rects for v in (r.y, r.y2)}
-    x.stagger = (len(ex) + len(ey)) / (4.0 * n)
+    ex = distinct_positions([v for r in rects for v in (r.x, r.x2)], p.stagger_tol)
+    ey = distinct_positions([v for r in rects for v in (r.y, r.y2)], p.stagger_tol)
+    x.stagger = (ex + ey) / (4.0 * n)
     x.through_lines = through_lines(rects)
     x.lines = max(0.0, 1.0 - (x.through_lines - 1) / 4.0)
     return x

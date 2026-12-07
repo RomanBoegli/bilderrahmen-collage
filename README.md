@@ -121,6 +121,23 @@ Options added for this (all default to the original behaviour):
 * `--reprint-cost C` adds C to the cost for every photo that would have to be reprinted, so a reprint is
   only used where it improves the layout; among equally scored layouts fewer reprints rank first.
 * `--max-frames N` caps the number of frames (with `--min-frames N`: exactly N frames).
+* `--notch-weight W` makes border notches more expensive (default 3) – keeps the border clean when
+  `--entropy` is large.
+* `--stagger-tol T` lets the entropy's *stagger* share count frame edges closer than T cm as aligned
+  (default 0 = exact), so a search cannot buy "irregularity" with offsets of a few millimetres.
+
+### Wild layouts (more entropy, clean border)
+
+```sh
+scripts/run_lomviken_wild.sh 90       # 18 configurations (~5 min each), then rebuilds the LOMVIKEN report
+```
+
+Adds the paradigms `wild` (entropy weight 120) and `wilder` (250), both with 5x more expensive border
+notches and `--stagger-tol 3`, for every scenario at 180x120, 150x100 and 165x90. It does not re-run
+`run_lomviken.sh`; the report combines everything below `out/lomviken/`. Its section "Wild layouts" shows
+per scenario the most irregular layouts that keep a clean border (no notch, four corners) and deviate
+at most 3 cm from the nominal gap (`collage-scenarios --wild N --wild-max-dev D`); the report measures
+entropy of all layouts with the same 3 cm edge tolerance (`--stagger-tol`).
 
 `scripts/run_lomviken.sh` runs every scenario for 180x120 and 150x100 with the nine paradigms
 (the fixed-gap one with 5 cm), the baseline for 135x90, 165x110, 165x90 and 180x100, and S1 with exactly
