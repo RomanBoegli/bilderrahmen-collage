@@ -137,3 +137,29 @@ def test_scenario_report(tmp_path):
     wild = scenarios.select_wild(m, 4, 3.0)
     assert wild["S1"] and all(scenarios.clean_border(e.L) for es in wild.values() for e in es)
     assert any(r.paradigm == "wild" for r in m.runs)
+
+
+def test_target_sizes_sort_reproducibly():
+    # equal widths used to keep the (per-process) iteration order of the set
+    targets = {"165x90", "180x100", "165x110", "180x120", "150x100"}
+    assert sorted(targets, key=scenarios.by_size) == ["180x120", "180x100", "165x110", "165x90", "150x100"]
+
+
+def test_rerender_uses_the_stored_options(tmp_path, capsys):
+    import pytest
+
+    from collage import cli
+
+    run = tmp_path / "run"
+    squares = {"tree": ["H", ["V", 12, 13], ["V", 14, 15]], "g": 3.0, "cost": 0.0, "run": 0}
+    _run(run, "S2", "150x100", [squares])
+    out = tmp_path / "again"
+    # no --inventory / --scenario / --target: they come from the candidates file
+    assert cli.main(["--candidates", str(run / "candidates.json"), "--out", str(out), "--no-compile"]) == 0
+    data = json.loads((out / "layouts.json").read_text())
+    assert data["params"]["scenario"] == "S2" and data["params"]["target"] == "150x100"
+    assert {f["outer"] for f in data["layouts"][0]["frames"]} == {"33.5x33.5"}
+    # an explicit option still wins; S1 has only 12 frames, so the squares (ids 12-15) do not exist there
+    with pytest.raises(SystemExit):
+        cli.main(["--candidates", str(run / "candidates.json"), "--scenario", "S1", "--out", str(out), "--no-compile"])
+    assert "does not have" in capsys.readouterr().err

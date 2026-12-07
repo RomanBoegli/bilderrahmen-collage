@@ -4,8 +4,8 @@
 #   entropy        reward for an irregular ("random") looking constellation
 #   large-entropy  both
 # Afterwards collage-report combines these with every other out/<name>/ (e.g. the
-# configurations of run_experiments.sh) into out/report/report.tex, with its own chapter
-# for the sub-analysis.
+# configurations of run_experiments.sh) into out/report/Bilderwand-existing-frames.tex, with
+# its own chapter for the sub-analysis.
 #
 # Usage:  scripts/run_subanalysis.sh [TOTAL_MINUTES] [RUNS]      (defaults: 60 min, 4 x cores)
 set -euo pipefail

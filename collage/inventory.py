@@ -94,19 +94,20 @@ def load_inventory(path: str | Path, scenario: str | None = None) -> list[FrameT
 def load_xlsx(path: str | Path) -> list[FrameType]:
     """Read rows of 'Format' (W x H in cm) and count from the first sheet."""
     wb = openpyxl.load_workbook(path, data_only=True, read_only=True)
-    ws = wb.worksheets[0]
     types: list[FrameType] = []
-    rows = ws.iter_rows(values_only=True)
-    next(rows)  # header row: Format / Mänge
-    for row in rows:
-        if not row or row[0] is None:
-            continue
-        w, h = parse_format(row[0])
-        count = int(row[1] or 0)
-        if count <= 0:
-            continue
-        types.append(FrameType(len(types), w, h, count))
-    wb.close()
+    try:
+        rows = wb.worksheets[0].iter_rows(values_only=True)
+        next(rows, None)  # header row: Format / Mänge
+        for row in rows:
+            if not row or row[0] is None:
+                continue
+            w, h = parse_format(row[0])
+            count = int(row[1] or 0) if len(row) > 1 else 0
+            if count <= 0:
+                continue
+            types.append(FrameType(len(types), w, h, count))
+    finally:
+        wb.close()
     if not types:
         raise ValueError(f"no frames found in {path}")
     return types

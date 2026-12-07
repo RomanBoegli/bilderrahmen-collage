@@ -20,7 +20,7 @@ from dataclasses import dataclass, field, replace
 from datetime import date
 from pathlib import Path
 
-from .inventory import ORIENTATIONS, Frame, FrameType, InventoryConfig, expand, fmt, load_config, outer_size
+from .inventory import ORIENTATIONS, Frame, FrameType, InventoryConfig, expand, fmt, load_config
 from .layout import Params, Rect, Tree, is_leaf
 from .rank import badness, build_layout, layout_signature, params_from_args, parse_size, rank_key
 from .render import (TIMES, Layout, _colors, _esc, _layout_page, _preamble, compile_pdf, layout_dict, notch_text,
@@ -33,6 +33,12 @@ WILD = ("wild", "wilder")  # paradigms of scripts/run_lomviken_wild.sh
 WILD_MAX_DEV = 3.0  # a wild layout may deviate this much from the nominal gap (cm)
 GOOD, OK = 1.5, 3.0  # score thresholds for "works well" (max. deviation ~1 cm) / "acceptable" (~2-2.5 cm)
 CALM_GAP = 6.0  # the brief expected nominal gaps of 3-6 cm; every block shows at least one layout within that
+
+
+def by_size(target: str) -> tuple[float, float]:
+    """Sort key for target sizes: widest first, then highest (a total order, so sets sort reproducibly)."""
+    w, h = parse_size(target)
+    return -w, -h
 
 
 # --------------------------------------------------------------------------------- data model
@@ -173,10 +179,8 @@ def load_model(root: Path, stagger_tol: float = 3.0) -> Model:
         a = data["args"]
         if not (a.get("max_frames") and a.get("max_frames") == a.get("min_frames")):
             per_target.setdefault(a["target"], set()).add(d.name)
-    main_targets = sorted([t for t, ps in per_target.items() if len(ps - set(WILD)) > 1],
-                          key=lambda t: -parse_size(t)[0])
-    scan_targets = sorted([t for t in per_target if t not in main_targets],
-                          key=lambda t: (-parse_size(t)[0], -parse_size(t)[1]))
+    main_targets = sorted([t for t, ps in per_target.items() if len(ps - set(WILD)) > 1], key=by_size)
+    scan_targets = sorted([t for t in per_target if t not in main_targets], key=by_size)
 
     runs: list[Run] = []
     by_sig: dict[tuple, Entry] = {}
@@ -194,10 +198,9 @@ def load_model(root: Path, stagger_tol: float = 3.0) -> Model:
         runs.append(run)
         if d.name == "free-gap" and kind == "main" and rank_p is None:
             rank_p = p
-        for L in run.layouts:
-            eff = sc if L.reprints else base
-            if eff != sc:
-                L = remap(L, frames[sc], frames[eff])
+        for found in run.layouts:
+            eff = sc if found.reprints else base  # a layout without reprints belongs to the base scenario
+            L = found if eff == sc else remap(found, frames[sc], frames[eff])
             sig = layout_signature(L)
             f = Found(sc, a["target"], d.name, kind)
             if sig in by_sig:
@@ -383,24 +386,14 @@ def gap_needed(frames: list[Frame], w: float, h: float) -> float:
 # --------------------------------------------------------------------------------- LaTeX
 
 def _table(cols: str, head: str, rows: list[str], size: str = r"\small", long: bool = False) -> str:
-    env = "longtable" if long else "tabular"
+    env, endhead = ("longtable", "\\endhead\n") if long else ("tabular", "")
     body = "\n".join(rows) if rows else r"\multicolumn{1}{l}{--} \\"
-    if long:
-        return rf"""{{{size}
-\begin{{longtable}}{{@{{}}{cols}@{{}}}}
-\toprule
-{head} \\
-\midrule
-\endhead
-{body}
-\bottomrule
-\end{{longtable}}}}"""
     return rf"""{{{size}
 \begin{{{env}}}{{@{{}}{cols}@{{}}}}
 \toprule
 {head} \\
 \midrule
-{body}
+{endhead}{body}
 \bottomrule
 \end{{{env}}}}}"""
 
@@ -457,7 +450,6 @@ Not used from the old wall: {dropped}.}}""")
 
 def title_page(m: Model, title: str, when: date, n_pages: int) -> str:
     cfg = m.cfg
-    a = m.rank_p
     base_frames = m.frames[m.base]
     fa = sum(f.w * f.h for f in base_frames) / 1e4
     sc_lines = "; ".join(rf"\textbf{{{s}}} {tex_text(cfg.scenarios[s].get('description', ''))}" for s in m.scenarios)
@@ -516,15 +508,12 @@ S2-3 name a layout page: scenario S2, third layout shown.}}
 """
 
 
-def shopping_section(m: Model, pages: list[Entry], counts: dict[int, Entry | None]) -> str:
+def shopping_section(m: Model, pages: list[Entry]) -> str:
     fmts = formats(m.types[m.base])
     rows = []
-    maxima = {f: 0 for f in fmts}
     for e in pages:
         sc = e.scenario
         sh = shopping(e.L, m.frames[sc], m.types[sc])
-        for f in fmts:
-            maxima[f] = max(maxima[f], sh.per_format.get(f, 0))
         cells = [link(e), sc, size_text(e.L), fmt(e.L.g), str(len(e.L.rects))]
         cells += [str(sh.per_format.get(f, 0) or "--") for f in fmts]
         cells += [reprint_text(sh), not_hung_text(sh), f"{badness(e.L):.2f}"]
@@ -546,11 +535,9 @@ def assumptions_section(m: Model) -> str:
     a = r0.args
     runs = {r.args.get("runs") for r in m.runs}
     mins = {r.args.get("minutes") for r in m.runs}
-    cores = "?"
     gfix = next((r.args.get("gap") for r in m.runs if r.args.get("gap") is not None), None)
     large = next((r.params for r in m.runs if r.params.large_apart), None)
     fx = next((r for r in m.runs if r.kind == "count"), None)
-    base_frames = m.frames[m.base]
     t_large = [t for t in m.types[m.base] if t.w * t.h >= (large.large_area if large else 2000) and t.count]
     small = sorted({(t.photo, t.w * t.h) for t in m.types[m.base] if t.w * t.h < (large.large_area if large else 2000)},
                    key=lambda x: x[1])
@@ -580,7 +567,7 @@ def assumptions_section(m: Model) -> str:
         r"compare each reprint scenario with S1 at the same target.",
         rf"\textbf{{Large frames}} are those with an outer area of at least {fmt(large.large_area) if large else '2000'} cm$^2$: "
         + ", ".join(rf"{_x(t.photo)} {ORIENTATIONS[t.orientation]} ({_x(t.outer)}, {t.w * t.h:.0f} cm$^2$)" for t in t_large)
-        + ". Not large: " + ", ".join(rf"{_x(f)} ({a:.0f} cm$^2$)" for f, a in small) + ". "
+        + ". Not large: " + ", ".join(rf"{_x(f)} ({area:.0f} cm$^2$)" for f, area in small) + ". "
         + rf"The large-frame paradigms keep requiring {large.large_min}--{large.large_max} of them, at least "
           rf"{fmt(large.large_min_dist)} cm apart (centres); section~\ref{{sec:paradigms}} checks whether that still makes sense."
         if large else r"\textbf{Large frames}: no large-frame paradigm was run.",
@@ -839,15 +826,15 @@ def paradigm_section(m: Model) -> str:
     seed_rows = []
     for s in m.scenarios:
         for t in m.main_targets:
-            r0_, r1_ = m.run(s, t, "free-gap"), m.run(s, t, "free-gap-s1")
-            if not (r0_ and r1_ and r0_.best and r1_.best):
+            ra, rb = m.run(s, t, "free-gap"), m.run(s, t, "free-gap-s1")
+            if not (ra and rb and ra.best and rb.best):
                 continue
-            b0, b1 = badness(r0_.best), badness(r1_.best)
-            same = layout_signature(r0_.best) == layout_signature(r1_.best)
-            same_fam = family(r0_.best) == family(r1_.best)
+            b0, b1 = badness(ra.best), badness(rb.best)
+            same = layout_signature(ra.best) == layout_signature(rb.best)
+            same_fam = family(ra.best) == family(rb.best)
             how = "identical layout" if same else ("same frames, size and gap" if same_fam else "different layout")
             seed_rows.append(" & ".join([s, target_text(t), f"{b0:.2f}", f"{b1:.2f}", f"{abs(b0 - b1):.2f}",
-                                         f"{size_text(r0_.best)} / {size_text(r1_.best)}", how]) + r" \\")
+                                         f"{size_text(ra.best)} / {size_text(rb.best)}", how]) + r" \\")
     seed_head = "scenario & target & seed 0 & seed 1 & difference & sizes (cm) & best layouts"
 
     # large-frame check: how many large frames do the unconstrained best layouts use, do they touch?
@@ -866,19 +853,17 @@ def paradigm_section(m: Model) -> str:
                 parts += [f"{x.n_large} ({touch}{dist})", f"{badness(r.best):.2f}"]
             large_rows.append(" & ".join(parts) + r" \\")
     large_head = "scenario & target & free-gap: large frames & score & large-apart: large frames & score"
-    n_large_free = [m.run(s, t, "free-gap").best.metrics.extras.n_large for s in m.scenarios for t in m.main_targets
-                    if m.run(s, t, "free-gap") and m.run(s, t, "free-gap").best]
-    share3 = sum(1 for n in n_large_free if n >= 2)
-    touching = sum(1 for s in m.scenarios for t in m.main_targets
-                   if (r := m.run(s, t, "free-gap")) and r.best and r.best.metrics.extras.large_touch_pairs > 0)
-    costs = [badness(ra.best) - badness(rf.best) for s in m.scenarios for t in m.main_targets
-             if (ra := m.run(s, t, "large-apart")) and (rf := m.run(s, t, "free-gap")) and ra.best and rf.best]
-    kept = sum(1 for s in m.scenarios for t in m.main_targets
-               if (ra := m.run(s, t, "large-apart")) and ra.best
-               and ra.best.metrics.extras.large_touch_pairs == 0
+    free = [r for s, t in cols_st if (r := m.run(s, t, "free-gap")) and r.best]
+    apart = [r for s, t in cols_st if (r := m.run(s, t, "large-apart")) and r.best]
+    n_cases = len(free)
+    share3 = sum(1 for r in free if r.best.metrics.extras.n_large >= 2)
+    touching = sum(1 for r in free if r.best.metrics.extras.large_touch_pairs > 0)
+    costs = [badness(ra.best) - badness(rbase.best) for ra in apart
+             if (rbase := m.run(ra.scenario, ra.target, "free-gap")) and rbase.best]
+    kept = sum(1 for ra in apart
+               if ra.best.metrics.extras.large_touch_pairs == 0
                and ra.best.metrics.extras.large_min_dist >= ra.params.large_min_dist
                and ra.params.large_min <= ra.best.metrics.extras.n_large <= ra.params.large_max)
-    n_cases = len(n_large_free)
     if n_cases and share3 >= 0.8 * n_cases:
         count_txt = (rf"The unconstrained baseline already uses at least two of the three 40 $\times$ 50 in {share3} of "
                      rf"{n_cases} cases: with fewer, larger photos they are the anchors of the wall, so the count part of "
@@ -921,7 +906,7 @@ def combined_section(m: Model, top: int) -> str:
         shown = next((x for x in es if x.key), None)
         L, mm = e.L, e.L.metrics
         sh = shopping(L, m.frames[e.scenario], m.types[e.scenario])
-        tgs = sorted({f.target for x in es for f in x.found}, key=lambda t: -parse_size(t)[0])
+        tgs = sorted({f.target for x in es for f in x.found}, key=by_size)
         tg = ", ".join(target_text(t) for t in tgs[:2]) + (f" +{len(tgs) - 2}" if len(tgs) > 2 else "")
         page_ref = link(shown) + ("" if shown is e or shown is None else r"$^\dagger$") if shown else "--"
         rows.append(" & ".join([str(i), page_ref, e.scenario, size_text(L), fmt(L.g), str(len(L.rects)),
@@ -945,7 +930,7 @@ def layout_extra(e: Entry, m: Model) -> str:
     sc = e.scenario
     sh = shopping(e.L, m.frames[sc], m.types[sc])
     buy = ", ".join(f"{_x(f)}: {n}" for f, n in sh.per_format.items() if n)
-    tg = sorted({f.target for f in e.found if f.kind != "count"}, key=lambda t: -parse_size(t)[0])
+    tg = sorted({f.target for f in e.found if f.kind != "count"}, key=by_size)
     return rf"""
 \vspace{{6pt}}
 {{\scriptsize\raggedright
@@ -1041,7 +1026,7 @@ so their score is higher (worse) than that of the calm layouts.
 def layout_pages(blocks, counts: dict[int, Entry | None], m: Model, thr: float, wild_tex: str = "") -> str:
     out = []
     current = None
-    for sc, head, target, entries in blocks:
+    for sc, head, _target, entries in blocks:
         if sc != current:
             current = sc
             desc = tex_text(m.cfg.scenarios[sc].get("description", ""))
@@ -1106,7 +1091,7 @@ def write_tex(path: Path, m: Model, title: str, when: date, k_main: int, k_scan:
     wild_tex = wild_section(m, wild, wild_max_dev, thr)
     pre = _preamble(m.types[m.base], report=True, header=title).replace(
         r"\begin{document}", "\\usepackage{longtable}\n\\setcounter{tocdepth}{3}\n\\begin{document}")
-    parts = [pre, title_page(m, title, when, len(pages)), shopping_section(m, pages, counts), assumptions_section(m),
+    parts = [pre, title_page(m, title, when, len(pages)), shopping_section(m, pages), assumptions_section(m),
              scenario_section(m), target_section(m), count_section(m, counts), paradigm_section(m),
              combined_section(m, top), layout_pages(blocks, counts, m, thr, wild_tex), "\\end{document}\n"]
     path.write_text("\n".join(parts), encoding="utf-8")

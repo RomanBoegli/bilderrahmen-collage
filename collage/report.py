@@ -144,12 +144,12 @@ def describe(P: Paradigm) -> str:
     return "No description on file for this configuration; see the parameters that differ from the baseline."
 
 
-def combined_ranking(paradigms: list[Paradigm], frames: list[Frame], top: int, rank_p: Params):
+def combined_ranking(paradigms: list[Paradigm], top: int, rank_p: Params):
     """Rank the layouts shown in the document across all paradigms; equal layouts are merged."""
     seen: dict[tuple, tuple[Layout, list[tuple[str, int]]]] = {}
     for P in paradigms:
         for L in P.layouts:
-            sig = layout_signature(L, frames)
+            sig = layout_signature(L)
             if sig in seen:
                 seen[sig][1].append((P.name, L.id))
             else:
@@ -408,7 +408,7 @@ def _paradigm_section(P: Paradigm, base: Paradigm, frames: list[Frame], types: l
 \toprule
 \# & size (cm) & gap & frames & max dev & mean dev & notches & corners & entropy \\
 \midrule
-{_summary_rows(P.layouts, frames, types, link_prefix=P.name)}
+{_summary_rows(P.layouts, link_prefix=P.name)}
 \bottomrule
 \end{{tabular}}
 \clearpage
@@ -421,7 +421,7 @@ def _paradigm_section(P: Paradigm, base: Paradigm, frames: list[Frame], types: l
 def write_report_tex(path: Path, paradigms: list[Paradigm], frames: list[Frame], types: list[FrameType],
                      top: int, annotate_threshold: float, title: str, when: date | None = None) -> None:
     base = paradigms[0]
-    rows, n_total = combined_ranking(paradigms, frames, top, base.params)
+    rows, n_total = combined_ranking(paradigms, top, base.params)
     parts = [_preamble(types, report=True, header=title), _title_page(paradigms, frames, types, title, n_total, when),
              _paradigm_overview(paradigms, frames, types), _combined_section(rows, n_total, paradigms)]
     cps = [P for P in paradigms if P.params.needs_placement]
@@ -435,7 +435,7 @@ def write_report_tex(path: Path, paradigms: list[Paradigm], frames: list[Frame],
 def write_report_json(path: Path, paradigms: list[Paradigm], frames: list[Frame], types: list[FrameType],
                       top: int) -> None:
     base = paradigms[0]
-    rows, _ = combined_ranking(paradigms, frames, top, base.params)
+    rows, _ = combined_ranking(paradigms, top, base.params)
     data = {
         "paradigms": [
             {"name": P.name, "args": P.args, "candidates": P.n_candidates,

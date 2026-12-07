@@ -48,3 +48,11 @@ def test_report_tex_and_json(tmp_path):
 def test_diff_args_lists_only_changes():
     assert report.diff_args(BASE_ARGS, BASE_ARGS) == []
     assert report.diff_args({**BASE_ARGS, "slack_rule": "proportional"}, BASE_ARGS) == ["slack_rule = proportional"]
+
+
+def test_tex_text_escapes_in_one_pass():
+    from collage.render import tex_text
+
+    assert tex_text("50% of a_b & c") == r"50\% of a\_b \& c"
+    # the braces of the inserted \textbackslash{} must not be escaped again
+    assert tex_text("C:\\out{1}~x^2") == r"C:\textbackslash{}out\{1\}\textasciitilde{}x\textasciicircum{}2"

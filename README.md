@@ -45,8 +45,11 @@ Outputs in `out/`:
   layout's nominal gap by more than 0.25 cm are printed in red.
 * `layouts.json` – the same data machine readable (positions, gaps, metrics).
 * `layouts.tex` – the LaTeX source.
-* `candidates.json` – all candidate states of the search (re-renderable with
-  `--candidates`, and the input of `collage-report`).
+* `candidates.json` – all candidate states of the search and the options it was run
+  with. `uv run collage --candidates out/<name>/candidates.json --out out/<name>`
+  re-renders them without searching again; options not given on the command line
+  (inventory, scenario, target, ranking, ...) are taken from that file. It is also the
+  input of `collage-report` and `collage-scenarios`.
 
 ## Sub-analysis: large frames apart, entropy
 
@@ -192,12 +195,13 @@ its cooling schedule follows elapsed time, so the script ends after roughly the
 budget on any machine. More cores simply mean more runs in the same time
 (default 4 runs per core). Each configuration writes `out/<name>/candidates.json`
 (all candidate states, resumable), `layouts.json` and `layouts.tex`; at the end
-`collage-report` writes the combined document `out/report/report.tex`. If LaTeX
-is not installed on the VM, commit `out/` and compile at home:
+`collage-report` writes the combined document
+`out/report/Bilderwand-existing-frames.tex`. If LaTeX is not installed on the VM,
+commit `out/` and compile at home:
 
 ```sh
-uv run collage-report --layouts 16 --out out/report     # -> out/report/report.pdf
-# or just:  cd out/report && latexmk -pdf report.tex
+uv run collage-report --layouts 16 --out out/report     # -> out/report/Bilderwand-existing-frames.pdf
+# or just:  cd out/report && latexmk -pdf Bilderwand-existing-frames.tex
 ```
 
 Single configuration by hand, e.g. 128 runs within 30 minutes with a fixed 3 cm gap

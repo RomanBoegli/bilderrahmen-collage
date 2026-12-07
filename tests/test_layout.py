@@ -1,7 +1,7 @@
 import math
 
 from collage.inventory import Frame, FrameType, expand, parse_format
-from collage.layout import Params, evaluate, metrics, neighbour_gaps, place, total_cost
+from collage.layout import Params, copy_tree, evaluate, metrics, neighbour_gaps, place, total_cost
 
 
 def mk(*dims):
@@ -69,8 +69,27 @@ def test_placement_never_overlaps_random_trees():
     g = 3.0
     _, e = total_cost(t, frames, g, p)
     for _ in range(500):
-        t, g = mutate(t, g, e, frames, cfg, rng)
-        rects, W, H = place(t, frames, g, p)  # asserts no overlap / inside box
-        assert len(rects) == len(set(r.frame for r in rects))
+        before = copy_tree(t)
+        t2, g = mutate(t, g, e, frames, cfg, rng)
+        assert t == before  # the current state is never modified in place
+        t = t2
+        rects, _, _ = place(t, frames, g, p)  # asserts no overlap / inside box
+        assert len(rects) == len({r.frame for r in rects})
         neighbour_gaps(rects)
         _, e = total_cost(t, frames, g, p)
+
+
+def test_mutate_survives_a_single_frame():
+    import random
+
+    from collage.search import SearchConfig, mutate
+
+    rng = random.Random(2)
+    frames = mk((20, 15), (30, 20), (15, 15))
+    p = Params()
+    cfg = SearchConfig(min_frames=0)
+    t, g = 0, 3.0  # a tree that is just one leaf; removing it would leave nothing
+    for _ in range(600):
+        _, e = total_cost(t, frames, g, p)
+        t, g = mutate(t, g, e, frames, cfg, rng)
+        assert place(t, frames, g, p)[0]

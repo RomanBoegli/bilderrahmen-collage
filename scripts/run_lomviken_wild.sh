@@ -35,9 +35,18 @@ COMMON=(--inventory "$INV" --runs "$RUNS" --minutes "$MINUTES" --layouts 4 --no-
 echo "budget $TOTAL_MINUTES min total, $MINUTES min per configuration, $RUNS runs each on $CORES cores"
 
 run() {
-  local dir=$1; shift
+  local dir=$1 log; shift
   echo "=== $dir  ($(date +%H:%M:%S))"
-  "${COLLAGE[@]}" "${COMMON[@]}" --out "out/lomviken/$dir" "$@" 2>&1 | grep --line-buffered -E '^ ?1 ' || true
+  log=$(mktemp)
+  # only the best layout of a run is shown; a failed search shows the end of its log and stops the script
+  if ! "${COLLAGE[@]}" "${COMMON[@]}" --out "out/lomviken/$dir" "$@" >"$log" 2>&1; then
+    tail -n 25 "$log" >&2
+    rm -f "$log"
+    echo "FAILED: $dir" >&2
+    exit 1
+  fi
+  grep -E '^ ?1 ' "$log" || true
+  rm -f "$log"
 }
 
 for S in S1 S2 S3; do

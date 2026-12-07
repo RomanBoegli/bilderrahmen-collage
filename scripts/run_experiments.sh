@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Runs a set of search configurations (one output directory each), renders every
 # result into its own out/<name>/layouts.tex (+ .pdf if latexmk is installed) and
-# finally writes one combined document out/report/report.tex with a table of contents.
+# finally writes one combined document out/report/Bilderwand-existing-frames.tex (+ .pdf)
+# with a table of contents.
 #
 # Usage:  scripts/run_experiments.sh [TOTAL_MINUTES] [RUNS]
 #   TOTAL_MINUTES  wall-clock budget for the whole script (default 120); it is split
@@ -12,6 +13,7 @@
 # The search is CPU bound (one process per core, little memory). Interrupting is safe:
 # finished configurations keep their out/<name>/candidates.json, which can be
 # re-rendered with  uv run collage --candidates out/<name>/candidates.json --out out/<name>
+# (the options of the original search are read from that file)
 set -euo pipefail
 cd "$(dirname "$0")/.."
 

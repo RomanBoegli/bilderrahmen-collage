@@ -32,12 +32,18 @@ def _esc(s: str) -> str:
     return s.replace("x", r"$\times$")
 
 
+_TEX_ESCAPES = str.maketrans({
+    "\\": r"\textbackslash{}", "~": r"\textasciitilde{}", "^": r"\textasciicircum{}",
+    "_": r"\_", "&": r"\&", "%": r"\%", "#": r"\#", "$": r"\$", "{": r"\{", "}": r"\}",
+})
+
+
 def tex_text(s: str) -> str:
-    """Escape a plain string (names, parameter values) for LaTeX text mode."""
-    for a, b in (("\\", r"\textbackslash{}"), ("_", r"\_"), ("&", r"\&"), ("%", r"\%"), ("#", r"\#"),
-                 ("$", r"\$"), ("{", r"\{"), ("}", r"\}")):
-        s = s.replace(a, b)
-    return s
+    """Escape a plain string (names, parameter values) for LaTeX text mode.
+
+    One pass over the string, so the braces of an inserted ``\\textbackslash{}`` are not escaped again.
+    """
+    return s.translate(_TEX_ESCAPES)
 
 
 def _colors(types: list[FrameType]) -> dict[str, str]:
@@ -130,8 +136,7 @@ def notch_text(m: Metrics) -> str:
     return "none" if m.notch_len < 1e-6 else f"{m.notch_len:.0f} cm"
 
 
-def _summary_rows(layouts: list[Layout], frames: list[Frame], types: list[FrameType],
-                  link_prefix: str | None = None) -> str:
+def _summary_rows(layouts: list[Layout], link_prefix: str | None = None) -> str:
     rows = []
     for L in layouts:
         m = L.metrics
@@ -143,22 +148,23 @@ def _summary_rows(layouts: list[Layout], frames: list[Frame], types: list[FrameT
     return "\n".join(rows)
 
 
-def _overview_page(layouts: list[Layout], frames: list[Frame], types: list[FrameType], params: dict) -> str:
+def _overview_page(layouts: list[Layout], types: list[FrameType], params: dict) -> str:
     colors = _colors(types)
     inv = _inventory_table(types, {}, colors, show_used=False)
-    plist = ", ".join(f"{k} = {v}" for k, v in params.items()).replace("_", r"\_")
+    plist = tex_text(", ".join(f"{k} = {v}" for k, v in params.items()))
+    frames_rank = "" if params.get("frame_tiebreak") == "none" else ", then number of frames"
     return rf"""{{\LARGE\bfseries Bilderwand -- layout candidates}}\\[4pt]
 {{\small Target {params['target']} cm $\pm$ {params['tol']} cm, nominal gap free in
 [{params['gap_min']}, {params['gap_max']}] cm, orientation fixed, sizes are measured outer dimensions.
 Max.\ gap deviation = largest difference between an actual gap and the layout's nominal gap;
 notches = parts of the outer border not covered by a frame or a regular gap. Ranked by a combined
-score (gap uniformity first, border sharpness second, then number of frames).}}\\[10pt]
+score (gap uniformity first, border sharpness second{frames_rank}).}}\\[10pt]
 \begin{{minipage}}[t]{{0.6\textwidth}}\vspace{{0pt}}
 \begin{{tabular}}{{@{{}}r l r r r r l c r@{{}}}}
 \toprule
 \# & size (cm) & gap & frames & max dev & mean dev & notches & corners & entropy \\
 \midrule
-{_summary_rows(layouts, frames, types)}
+{_summary_rows(layouts)}
 \bottomrule
 \end{{tabular}}
 \end{{minipage}}\hfill
@@ -296,7 +302,7 @@ Entropy & {x.entropy:.2f} \\
 
 def write_tex(path: Path, layouts: list[Layout], frames: list[Frame], types: list[FrameType], params: dict,
               annotate_threshold: float = 0.25) -> None:
-    parts = [_preamble(types), _overview_page(layouts, frames, types, params)]
+    parts = [_preamble(types), _overview_page(layouts, types, params)]
     parts += [_layout_page(L, frames, types, annotate_threshold) for L in layouts]
     parts.append("\\end{document}\n")
     path.write_text("\n".join(parts), encoding="utf-8")

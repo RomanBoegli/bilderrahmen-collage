@@ -7,7 +7,6 @@ a "repair" move picks the node with the largest slack and tries to fix exactly t
 """
 from __future__ import annotations
 
-import copy
 import math
 import os
 import random
@@ -16,7 +15,7 @@ from dataclasses import dataclass
 from multiprocessing import Pool
 
 from .inventory import Frame
-from .layout import Eval, Params, Tree, is_leaf, leaves, size_violation, total_cost
+from .layout import Eval, Params, Tree, copy_tree, is_leaf, leaves, size_violation, total_cost
 
 
 @dataclass
@@ -58,6 +57,23 @@ def node_paths(t: Tree, path: tuple = (), acc: list | None = None) -> list[tuple
         node_paths(t[1], path + (1,), acc)
         node_paths(t[2], path + (2,), acc)
     return acc
+
+
+def leaf_paths_of(t: Tree) -> list[tuple]:
+    """Paths of the leaves below ``t`` (relative to ``t``, left to right)."""
+    return [q for q in node_paths(t) if is_leaf(get(t, q))]
+
+
+def _index(t: Tree, path: tuple, paths: list, leaf_paths: list, inner_paths: list, used: set) -> None:
+    """One pre-order walk that collects all node paths, split into leaves and inner nodes, and the frames used."""
+    paths.append(path)
+    if isinstance(t, int):
+        leaf_paths.append(path)
+        used.add(t)
+    else:
+        inner_paths.append(path)
+        _index(t[1], path + (1,), paths, leaf_paths, inner_paths, used)
+        _index(t[2], path + (2,), paths, leaf_paths, inner_paths, used)
 
 
 def get(t: Tree, path: tuple) -> Tree:
@@ -164,13 +180,21 @@ def _local_costs(e: Eval, path: tuple = (), acc: list | None = None) -> list[tup
 
 
 def mutate(t: Tree, g: float, e: Eval, frames: list[Frame], cfg: SearchConfig, rng: random.Random) -> tuple[Tree, float]:
-    """Return a mutated copy of ``t`` (and possibly a new gap)."""
-    t = copy.deepcopy(t)
+    """Return a mutated copy of ``t`` (and possibly a new gap); ``t`` itself is never modified.
+
+    A gap move returns ``t`` unchanged (the same object), which is safe because states are only
+    ever changed through the copy made here.
+    """
     r = rng.random()
-    paths = node_paths(t)
-    leaf_paths = [q for q in paths if is_leaf(get(t, q))]
-    inner_paths = [q for q in paths if not is_leaf(get(t, q))]
-    used = set(leaves(t))
+    if cfg.g_fixed is None and cfg.g_mode == "free" and r < 0.04:
+        step = cfg.g_step * rng.choice((-1, 1))
+        return t, min(cfg.g_max, max(cfg.g_min, round(g + step, 3)))
+    t = copy_tree(t)
+    paths: list[tuple] = []
+    leaf_paths: list[tuple] = []
+    inner_paths: list[tuple] = []
+    used: set[int] = set()
+    _index(t, (), paths, leaf_paths, inner_paths, used)
     unused = [i for i in range(len(frames)) if i not in used]
     nleaves = len(leaf_paths)
     if cfg.max_frames is not None and nleaves >= cfg.max_frames:
@@ -189,10 +213,6 @@ def mutate(t: Tree, g: float, e: Eval, frames: list[Frame], cfg: SearchConfig, r
             return lambda i: abs(frames[i].h - max(sib.h, cur.h if cur.h < sib.h else 0.0))
         return lambda i: abs(frames[i].w - max(sib.w, cur.w if cur.w < sib.w else 0.0))
 
-    if cfg.g_fixed is None and cfg.g_mode == "free" and r < 0.04:
-        step = cfg.g_step * rng.choice((-1, 1))
-        g = min(cfg.g_max, max(cfg.g_min, round(g + step, 3)))
-        return t, g
     if r < 0.18 and inner_paths:  # flip cut direction
         n = get(t, rng.choice(inner_paths))
         n[0] = "H" if n[0] == "V" else "V"
@@ -236,7 +256,7 @@ def mutate(t: Tree, g: float, e: Eval, frames: list[Frame], cfg: SearchConfig, r
         leaf = pick_by_fit(unused_ins, score, rng, ft)
         new = [op, sub, leaf] if rng.random() < 0.5 else [op, leaf, sub]
         t = replace(t, q, new)
-    elif r < 0.83 and nleaves > cfg.min_frames:  # remove a frame
+    elif r < 0.83 and nleaves > max(cfg.min_frames, 1):  # remove a frame (never the last one)
         t = detach(t, rng.choice(leaf_paths))
     elif inner_paths:  # repair: attack the node with the largest local cost
         t = repair(t, g, e, frames, cfg, rng, unused, can_add=bool(unused_ins))
@@ -273,8 +293,7 @@ def repair(t: Tree, g: float, e: Eval, frames: list[Frame], cfg: SearchConfig, r
         # replace a leaf of the smaller child by a larger one (or of the larger child by a smaller one)
         grow = rng.random() < 0.6
         base = short_path if grow else long_path
-        lp = [q for q in node_paths(get(t, base)) if is_leaf(get(get(t, base), q))]
-        q = base + rng.choice(lp)
+        q = base + rng.choice(leaf_paths_of(get(t, base)))
         cur = get(t, q)
         delta = s if grow else -s
         cand = [i for i in unused if frames[i].type != frames[cur].type]
@@ -287,8 +306,7 @@ def repair(t: Tree, g: float, e: Eval, frames: list[Frame], cfg: SearchConfig, r
             replace(t, q, leaf)
     elif choice < 0.8:
         # remove a leaf from the larger child
-        long_t = get(t, long_path)
-        lp = [q for q in node_paths(long_t) if is_leaf(get(long_t, q))]
+        lp = leaf_paths_of(get(t, long_path))
         if len(lp) >= 2 and len(leaves(t)) > cfg.min_frames:
             t = detach(t, long_path + rng.choice(lp))
     else:
@@ -338,8 +356,8 @@ def anneal(frames: list[Frame], p: Params, cfg: SearchConfig, run: int) -> list[
     t = greedy_init(frames, g, p, rng, cfg.min_frames, cfg.max_frames)
     c, e = total_cost(t, frames, g, p)
     viol = size_violation(e.w, e.h, p)
-    best: dict[int, Candidate] = {e.n: Candidate(copy.deepcopy(t), g, c, run)}
-    best_all = Candidate(copy.deepcopy(t), g, c, run)
+    best: dict[int, Candidate] = {e.n: Candidate(copy_tree(t), g, c, run)}
+    best_all = Candidate(copy_tree(t), g, c, run)
     limit = p.tol + p.hard_margin
     t_start = cfg.t_start if cfg.t_start is not None else calibrate_t_start(t, g, e, c, frames, p, cfg, rng)
     log_ratio = math.log(cfg.t_end / t_start)
@@ -367,10 +385,10 @@ def anneal(frames: list[Frame], p: Params, cfg: SearchConfig, run: int) -> list[
         if c2 <= c or rng.random() < math.exp((c - c2) / T):
             t, g, c, e, viol = t2, g2, c2, e2, v2
             if c < best_all.cost:
-                best_all = Candidate(copy.deepcopy(t), g, c, run)
+                best_all = Candidate(copy_tree(t), g, c, run)
             b = best.get(e.n)
             if b is None or c < b.cost:
-                best[e.n] = Candidate(copy.deepcopy(t), g, c, run)
+                best[e.n] = Candidate(copy_tree(t), g, c, run)
     out = [best_all] + [b for b in best.values() if b.cost <= best_all.cost + 6.0]
     lo, hi = cfg.min_frames, cfg.max_frames if cfg.max_frames is not None else len(frames)
     inside = [c for c in out if lo <= len(leaves(c.tree)) <= hi]

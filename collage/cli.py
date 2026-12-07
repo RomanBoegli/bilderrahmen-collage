@@ -7,13 +7,17 @@ import sys
 import time
 from pathlib import Path
 
-from .inventory import expand, load_config, load_inventory
+from .inventory import expand, load_config, load_xlsx
+from .layout import leaves
 from .rank import badness, params_from_args, parse_size, select_layouts
 from .render import compile_pdf, write_json, write_tex
 from .search import Candidate, SearchConfig, run_search
 
+# options that belong to the invocation, not to the search: never taken from a stored candidates.json
+INVOCATION_ONLY = ("candidates", "out", "no_compile", "jobs")
 
-def main(argv: list[str] | None = None) -> int:
+
+def build_parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(prog="collage", description="Find collage layouts with uniform gaps and a sharp border.")
     ap.add_argument("--inventory", "--xlsx", dest="xlsx", default="Bilderwand.xlsx",
                     help="inventory: Excel sheet (Format 'W x H', count) or TOML config such as "
@@ -70,18 +74,34 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--out", default="out")
     ap.add_argument("--candidates", default=None,
                     help="skip the search and render from a candidates.json written by an earlier run "
-                         "(several files may be given, comma separated)")
+                         "(several files may be given, comma separated). Options not given on the command "
+                         "line default to the ones the first file was searched with")
     ap.add_argument("--annotate-threshold", type=float, default=0.25)
     ap.add_argument("--no-compile", action="store_true", help="write .tex but do not run latexmk")
-    args = ap.parse_args(argv)
+    return ap
 
-    types = load_inventory(args.xlsx, args.scenario)
+
+def main(argv: list[str] | None = None) -> int:
+    ap = build_parser()
+    args = ap.parse_args(argv)
+    stored: list[dict] = []
+    if args.candidates:
+        # Re-rendering: whatever is not given on the command line defaults to what the (first) file was searched
+        # with, so the inventory, the placement and the ranking match the original run.
+        stored = [json.loads(Path(path).read_text()) for path in args.candidates.split(",")]
+        ap.set_defaults(**{k: v for k, v in stored[0].get("args", {}).items() if k not in INVOCATION_ONLY})
+        args = ap.parse_args(argv)
+
+    is_toml = Path(args.xlsx).suffix.lower() == ".toml"
+    if is_toml:
+        inv = load_config(args.xlsx)
+        args.scenario = args.scenario or inv.default_scenario
+        types, n_types = inv.types(args.scenario), inv.n_formats
+    else:
+        types = load_xlsx(args.xlsx)
+        n_types = len(types)
     frames = expand(types)
     tw, th = parse_size(args.target)
-    is_toml = Path(args.xlsx).suffix.lower() == ".toml"
-    if is_toml and args.scenario is None:
-        args.scenario = load_config(args.xlsx).default_scenario
-    n_types = load_config(args.xlsx).n_formats if is_toml else len(types)
     p = params_from_args(vars(args), n_types=n_types, types=types)
     cfg = SearchConfig(iters=args.iters, runs=args.runs, seed=args.seed, g_min=args.gap_min, g_max=args.gap_max,
                        g_step=args.gap_step, g_fixed=args.gap, g_mode=args.gap_mode, min_frames=args.min_frames,
@@ -96,12 +116,14 @@ def main(argv: list[str] | None = None) -> int:
     out.mkdir(parents=True, exist_ok=True)
 
     if args.candidates:
-        # every file is placed/ranked with the parameters it was searched with (e.g. its slack rule)
+        # every file is placed with the parameters it was searched with (e.g. its slack rule); all are ranked with p
         items: list = []
-        for path in args.candidates.split(","):
-            data = json.loads(Path(path).read_text())
+        for data in stored:
             fp = params_from_args(data["args"], n_types=n_types, types=types) if "args" in data else p
             items += [(Candidate(c["tree"], c["g"], c["cost"], c["run"]), fp) for c in data["candidates"]]
+        if any(max(leaves(c.tree)) >= len(frames) for c, _ in items):
+            ap.error(f"the candidates use frames that {args.xlsx} does not have; "
+                     "pass the --inventory/--scenario they were searched with")
         print(f"loaded {len(items)} candidate states", file=sys.stderr)
     else:
         t0 = time.time()

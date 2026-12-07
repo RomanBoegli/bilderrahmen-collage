@@ -2,7 +2,7 @@ import math
 import random
 
 from collage.inventory import Frame
-from collage.layout import (Params, evaluate, extras, extras_cost, metrics, place, place_from_eval,
+from collage.layout import (Params, extras, extras_cost, metrics, place, place_from_eval,
                             regular_neighbours, through_lines, total_cost)
 
 
@@ -31,7 +31,7 @@ def test_grid_measures():
     # 2 x 2 grid of equal frames with g = 2: two through-lines, no variety, low stagger
     frames = mk((10, 10), (10, 10), (10, 10), (10, 10))
     t = ["H", ["V", 0, 1], ["V", 2, 3]]
-    rects, W, H = place(t, frames, 2.0, Params())
+    rects, _, _ = place(t, frames, 2.0, Params())
     assert through_lines(rects) == 2
     pairs = regular_neighbours(rects, 2.0)
     assert len(pairs) == 4
@@ -77,7 +77,7 @@ def test_stagger_tolerance():
     # two columns whose edges are offset by 0.5 cm: 'staggered' only without a tolerance
     frames = mk((10, 10), (10, 10.5), (10, 10), (10, 10))
     t = ["V", ["H", 0, 2], ["H", 1, 3]]
-    rects, W, H = place(t, frames, 2.0, Params())
+    rects, _, _ = place(t, frames, 2.0, Params())
     exact = extras(rects, 2.0, Params()).stagger
     tol = extras(rects, 2.0, Params(stagger_tol=3.0)).stagger
     assert tol < exact

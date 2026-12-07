@@ -41,7 +41,7 @@ class Params:
     w_pull: float = 0.1  # per cm away from the target size
     frame_bonus: float = 1.5  # bonus per frame used
     slack_rule: str = "even"  # "even" | "proportional"
-    hard_margin: float = 5.0  # states further than tol+margin from the target are rejected
+    hard_margin: float = 10.0  # states further than tol+margin from the target are rejected
     cost_shape: str = "huber"  # "huber" | "linear"
     # optional constraints (sub-analysis); all off by default
     n_types: int = 9  # distinct frame formats in the inventory (normalises the type-mix entropy)
@@ -77,16 +77,18 @@ def huber(d: float, p: Params) -> float:
     return (p.huber_d0 / p.delta) ** 2 + 2 * p.huber_d0 / p.delta**2 * (d - p.huber_d0)
 
 
-@dataclass
+@dataclass(slots=True)
 class Eval:
     """Annotated node: natural size plus how slack can be absorbed below it."""
 
     w: float
     h: float
     op: str | None = None  # None for a leaf
-    a: "Eval | None" = None
-    b: "Eval | None" = None
-    omega: float = 0.0  # weight of the gap between a and b (slack distribution)
+    a: Eval | None = None
+    b: Eval | None = None
+    # weight of the gap between a and b when slack is distributed: 1 ("even"), or the mean extent of
+    # the two siblings along the cut ("proportional")
+    omega: float = 0.0
     # stretch capacity per direction: total gap weight that can absorb extra size (0 = rigid)
     cap_w: float = 0.0
     cap_h: float = 0.0
@@ -103,7 +105,7 @@ def is_leaf(t: Tree) -> bool:
 def leaves(t: Tree, acc: list[int] | None = None) -> list[int]:
     if acc is None:
         acc = []
-    if is_leaf(t):
+    if isinstance(t, int):
         acc.append(t)
     else:
         leaves(t[1], acc)
@@ -111,11 +113,9 @@ def leaves(t: Tree, acc: list[int] | None = None) -> list[int]:
     return acc
 
 
-def gap_weight(ext_a: float, ext_b: float, p: Params) -> float:
-    """Weight of the gap between two siblings for slack distribution."""
-    if p.slack_rule == "proportional":
-        return (ext_a + ext_b) / 2.0
-    return 1.0
+def copy_tree(t: Tree) -> Tree:
+    """Deep copy of a tree (much faster than ``copy.deepcopy`` for nested lists of ints)."""
+    return t if isinstance(t, int) else [t[0], copy_tree(t[1]), copy_tree(t[2])]
 
 
 def child_flags(op: str, bt: bool, bb: bool, bl: bool, br: bool):
@@ -173,35 +173,43 @@ def evaluate(
     bl: bool = True,
     br: bool = True,
 ) -> Eval:
-    """Bottom-up evaluation; border flags say which outer edges the node touches."""
-    if is_leaf(t):
+    """Bottom-up evaluation; border flags say which outer edges the node touches.
+
+    This is the inner loop of the search, hence the inlined ``child_flags`` and gap weight.
+    """
+    if isinstance(t, int):
         f = frames[t]
         return Eval(f.w, f.h)
     op, a, b = t
-    fa, fb = child_flags(op, bt, bb, bl, br)
-    ea = evaluate(a, frames, g, p, *fa)
-    eb = evaluate(b, frames, g, p, *fb)
+    proportional = p.slack_rule == "proportional"
     if op == "V":
+        ea = evaluate(a, frames, g, p, bt, bb, bl, False)
+        eb = evaluate(b, frames, g, p, bt, bb, False, br)
         w, h = ea.w + g + eb.w, max(ea.h, eb.h)
-        omega = gap_weight(ea.w, eb.w, p)
+        omega = (ea.w + eb.w) / 2.0 if proportional else 1.0
         cap_w = omega + ea.cap_w + eb.cap_w
         cap_h = min(ea.cap_h, eb.cap_h) if (ea.cap_h > 0 and eb.cap_h > 0) else 0.0
-        short, flags, s = (ea, fa, eb.h - ea.h) if ea.h < eb.h else (eb, fb, ea.h - eb.h)
-        c, d, nt = stretch_cost(short, s, True, flags, p)
+        if ea.h < eb.h:
+            c, d, nt = stretch_cost(ea, eb.h - ea.h, True, (bt, bb, bl, False), p)
+        elif ea.h - eb.h > EPS:
+            c, d, nt = stretch_cost(eb, ea.h - eb.h, True, (bt, bb, False, br), p)
+        else:
+            c = d = nt = 0.0
     else:
+        ea = evaluate(a, frames, g, p, bt, False, bl, br)
+        eb = evaluate(b, frames, g, p, False, bb, bl, br)
         w, h = max(ea.w, eb.w), ea.h + g + eb.h
-        omega = gap_weight(ea.h, eb.h, p)
+        omega = (ea.h + eb.h) / 2.0 if proportional else 1.0
         cap_h = omega + ea.cap_h + eb.cap_h
         cap_w = min(ea.cap_w, eb.cap_w) if (ea.cap_w > 0 and eb.cap_w > 0) else 0.0
-        short, flags, s = (ea, fa, eb.w - ea.w) if ea.w < eb.w else (eb, fb, ea.w - eb.w)
-        c, d, nt = stretch_cost(short, s, False, flags, p)
-    return Eval(
-        w, h, op, ea, eb, omega, cap_w, cap_h,
-        cost=ea.cost + eb.cost + c,
-        max_dev=max(ea.max_dev, eb.max_dev, d),
-        max_notch=max(ea.max_notch, eb.max_notch, nt),
-        n=ea.n + eb.n,
-    )
+        if ea.w < eb.w:
+            c, d, nt = stretch_cost(ea, eb.w - ea.w, False, (bt, False, bl, br), p)
+        elif ea.w - eb.w > EPS:
+            c, d, nt = stretch_cost(eb, ea.w - eb.w, False, (False, bb, bl, br), p)
+        else:
+            c = d = nt = 0.0
+    return Eval(w, h, op, ea, eb, omega, cap_w, cap_h, ea.cost + eb.cost + c, max(ea.max_dev, eb.max_dev, d),
+                max(ea.max_notch, eb.max_notch, nt), ea.n + eb.n)
 
 
 def size_violation(w: float, h: float, p: Params) -> float:
@@ -233,7 +241,7 @@ def total_cost(t: Tree, frames: list[Frame], g: float, p: Params) -> tuple[float
 # ----------------------------------------------------------------------------- placement
 
 
-@dataclass
+@dataclass(slots=True)
 class Rect:
     frame: int
     x: float
@@ -267,7 +275,7 @@ def place_from_eval(t: Tree, e: Eval, frames: list[Frame], g: float, p: Params) 
 
 
 def _place(t, e, frames, g, p, x, y, W, H, bt, bb, bl, br, out):
-    if is_leaf(t):
+    if isinstance(t, int):
         f = frames[t]
         ex, ey = W - f.w, H - f.h
         assert ex > -1e-6 and ey > -1e-6, "allotted box smaller than frame"
@@ -280,7 +288,7 @@ def _place(t, e, frames, g, p, x, y, W, H, bt, bb, bl, br, out):
     if op == "V":
         extra = W - (ea.w + g + eb.w)
         assert extra > -1e-6
-        omega = gap_weight(ea.w, eb.w, p)
+        omega = e.omega
         cap = omega + ea.cap_w + eb.cap_w
         gap = g + extra * omega / cap
         wa = ea.w + extra * ea.cap_w / cap
@@ -290,7 +298,7 @@ def _place(t, e, frames, g, p, x, y, W, H, bt, bb, bl, br, out):
     else:
         extra = H - (ea.h + g + eb.h)
         assert extra > -1e-6
-        omega = gap_weight(ea.h, eb.h, p)
+        omega = e.omega
         cap = omega + ea.cap_h + eb.cap_h
         gap = g + extra * omega / cap
         ha = ea.h + extra * ea.cap_h / cap
@@ -329,7 +337,7 @@ class Metrics:
     uncovered: dict[str, float]  # per border side: notch length (holes that are not regular gaps)
     corners: int  # number of filled corners (0..4)
     dead_frac: float  # share of the bounding box that is neither frame nor nominal gap
-    extras: "Extras" = field(default_factory=lambda: Extras())
+    extras: Extras = field(default_factory=lambda: Extras())
 
     @property
     def notch_len(self) -> float:
@@ -462,22 +470,28 @@ def regular_neighbours(rects: list[Rect], g: float) -> list[tuple[int, int, floa
     """
     n = len(rects)
     lim = g + 1.0 + EPS
-    xs = sorted(range(n), key=lambda i: rects[i].x)
-    xk = [rects[i].x for i in xs]
-    ys = sorted(range(n), key=lambda i: rects[i].y)
-    yk = [rects[i].y for i in ys]
+    # plain coordinate lists: this runs once per search iteration when a placement term is active
+    x1 = [r.x for r in rects]
+    y1 = [r.y for r in rects]
+    x2 = [r.x + r.w for r in rects]
+    y2 = [r.y + r.h for r in rects]
+    xs = sorted(range(n), key=x1.__getitem__)
+    xk = [x1[i] for i in xs]
+    ys = sorted(range(n), key=y1.__getitem__)
+    yk = [y1[i] for i in ys]
     pairs: list[tuple[int, int, float]] = []
-    for i, a in enumerate(rects):
-        for k in range(bisect_left(xk, a.x2 - EPS), bisect_right(xk, a.x2 + lim)):
-            b = rects[xs[k]]
-            ov = min(a.y2, b.y2) - max(a.y, b.y)
+    for i in range(n):
+        ax, ay, ax2, ay2 = x1[i], y1[i], x2[i], y2[i]
+        for k in range(bisect_left(xk, ax2 - EPS), bisect_right(xk, ax2 + lim)):
+            j = xs[k]
+            ov = min(ay2, y2[j]) - max(ay, y1[j])
             if ov >= MIN_SHARED_EDGE:
-                pairs.append((i, xs[k], ov))
-        for k in range(bisect_left(yk, a.y2 - EPS), bisect_right(yk, a.y2 + lim)):
-            b = rects[ys[k]]
-            ov = min(a.x2, b.x2) - max(a.x, b.x)
+                pairs.append((i, j, ov))
+        for k in range(bisect_left(yk, ay2 - EPS), bisect_right(yk, ay2 + lim)):
+            j = ys[k]
+            ov = min(ax2, x2[j]) - max(ax, x1[j])
             if ov >= MIN_SHARED_EDGE:
-                pairs.append((i, ys[k], ov))
+                pairs.append((i, j, ov))
     return pairs
 
 
@@ -559,11 +573,11 @@ def extras_cost(x: Extras, p: Params) -> float:
     return c
 
 
-def signature(rects: list[Rect], frames: list[Frame] | None, W: float, H: float) -> tuple:
+def signature(rects: list[Rect], W: float, H: float) -> tuple:
     """Canonical signature of a placement, identical for mirror images.
 
     Frames are identified by their size (w, h), so equal placements from different inventories
-    (e.g. two scenarios) get the same signature. ``frames`` is not needed any more.
+    (e.g. two scenarios) get the same signature.
     """
     variants = []
     for fx in (False, True):

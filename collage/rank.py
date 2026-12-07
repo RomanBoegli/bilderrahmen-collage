@@ -94,9 +94,9 @@ def build_layout(c: Candidate, frames: list[Frame], p: Params) -> Layout:
     return Layout(0, c.tree, c.g, W, H, rects, metrics(rects, W, H, c.g, p), c.cost, reprints)
 
 
-def layout_signature(L: Layout, frames: list[Frame] | None = None) -> tuple:
+def layout_signature(L: Layout) -> tuple:
     """Mirror-invariant signature from the frame sizes and positions (comparable across inventories)."""
-    return signature(L.rects, frames, L.W, L.H)
+    return signature(L.rects, L.W, L.H)
 
 
 def select_layouts(items: Iterable[tuple[Candidate, Params]], frames: list[Frame], n: int,
@@ -105,7 +105,7 @@ def select_layouts(items: Iterable[tuple[Candidate, Params]], frames: list[Frame
     best: dict[tuple, Layout] = {}
     for c, p in items:
         L = build_layout(c, frames, p)
-        sig = layout_signature(L, frames)
+        sig = layout_signature(L)
         if sig not in best or rank_key(L, rank_p) < rank_key(best[sig], rank_p):
             best[sig] = L
     layouts = sorted(best.values(), key=lambda L: rank_key(L, rank_p))[:n]
