@@ -1,0 +1,50 @@
+# Bilderwand with IKEA LOMVIKEN frames (aluminium, matt silver, narrow profile).
+# No passepartouts: every photo fills its frame edge to edge.
+#
+#   uv run collage --inventory Bilderwand-LOMVIKEN.toml --scenario S1 ...
+#   scripts/run_lomviken.sh            (all scenarios, paradigms and target sizes + the report)
+#
+# The old wall (28 frames, measured outer sizes) stays in Bilderwand.xlsx.
+
+frame = "IKEA LOMVIKEN"
+
+# Outer frame size = picture format + outer_offset in each direction (0.75 cm per side).
+# Verified on IKEA CH: 50x70 -> 51.5 x 71.5 and 32x32 -> 33.5 x 33.5; 21x30, 30x40 and 40x50 are
+# extrapolated with the same rule. This is the only place the offset is set: correct it after
+# measuring a real frame and re-run scripts/run_lomviken.sh.
+outer_offset = 1.5
+
+# Photos that can be used as they are (they currently sit in the 32.5x23.5, 42.5x32.5 and 52.5x42.5
+# frames, i.e. format + 2.5 cm). format = picture size in cm, short side first.
+# orientation is fixed by the photo: L = landscape, P = portrait, S = square (orientation-free).
+photos = [
+  { format = "21x30", orientation = "L", count = 5 },
+  { format = "21x30", orientation = "P", count = 1 },
+  { format = "30x40", orientation = "L", count = 1 },
+  { format = "30x40", orientation = "P", count = 2 },
+  { format = "40x50", orientation = "L", count = 2 },
+  { format = "40x50", orientation = "P", count = 1 },
+]
+
+# Photos of the old wall that are not used (listed in the report only).
+dropped = [
+  { format = "13x18", orientation = "L", count = 9, why = "no LOMVIKEN without passepartout; reprint as 21x30 in S3" },
+  { format = "13x18", orientation = "P", count = 2, why = "not mentioned in the brief; assumed dropped, not offered for reprint" },
+  { format = "23x23", orientation = "S", count = 5, why = "no LOMVIKEN without passepartout; reprint as 32x32 in S2" },
+]
+
+# Scenarios. S1 is the default; the others add optional reprints ("up to count").
+[scenarios.S1]
+description = "12 existing photos only"
+
+[scenarios.S2]
+description = "S1 + up to 5 of the 23x23 squares reprinted as 32x32"
+reprints = [
+  { format = "32x32", orientation = "S", count = 5, from = "23x23" },
+]
+
+[scenarios.S3]
+description = "S1 + up to 9 of the 13x18 landscape photos reprinted as 21x30 landscape"
+reprints = [
+  { format = "21x30", orientation = "L", count = 9, from = "13x18" },
+]

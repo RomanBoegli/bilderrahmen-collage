@@ -10,6 +10,7 @@ dependencies = [
 [project.scripts]
 collage = "collage.cli:main"
 collage-report = "collage.report:main"
+collage-scenarios = "collage.scenarios:main"
 
 [dependency-groups]
 dev = [

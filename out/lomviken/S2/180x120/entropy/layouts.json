@@ -1,0 +1,1750 @@
+{
+ "params": {
+  "target": "180x120",
+  "tol": 10.0,
+  "gap_min": 3.0,
+  "gap_max": 10.0,
+  "gap_mode": "free",
+  "delta": 0.5,
+  "slack_rule": "even",
+  "cost_shape": "huber",
+  "min_frames": 8,
+  "frame_bonus": 0.0,
+  "runs": 33,
+  "iters": "1.06 min",
+  "seed": 0,
+  "entropy": 40.0,
+  "inventory": "Bilderwand-LOMVIKEN.toml",
+  "scenario": "S2",
+  "frame_tiebreak": "none",
+  "reprint_cost": 1.0
+ },
+ "layouts": [
+  {
+   "id": 1,
+   "width": 190.0,
+   "height": 113.5,
+   "gap": 8.0,
+   "cost": 35.64263547798943,
+   "tree": [
+    "H",
+    [
+     "V",
+     [
+      "H",
+      [
+       "V",
+       [
+        "V",
+        0,
+        [
+         "V",
+         3,
+         2
+        ]
+       ],
+       1
+      ],
+      [
+       "V",
+       9,
+       [
+        "V",
+        7,
+        10
+       ]
+      ]
+     ],
+     [
+      "H",
+      8,
+      4
+     ]
+    ],
+    [
+     "V",
+     [
+      "V",
+      [
+       "V",
+       [
+        "V",
+        15,
+        16
+       ],
+       12
+      ],
+      5
+     ],
+     13
+    ]
+   ],
+   "frames": [
+    {
+     "index": 1,
+     "frame_id": 0,
+     "type": "22.5x31.5 L",
+     "outer": "31.5x22.5",
+     "x": 0.0,
+     "y": 0.0,
+     "w": 31.5,
+     "h": 22.5
+    },
+    {
+     "index": 2,
+     "frame_id": 3,
+     "type": "22.5x31.5 L",
+     "outer": "31.5x22.5",
+     "x": 39.667,
+     "y": 0.0,
+     "w": 31.5,
+     "h": 22.5
+    },
+    {
+     "index": 3,
+     "frame_id": 2,
+     "type": "22.5x31.5 L",
+     "outer": "31.5x22.5",
+     "x": 79.333,
+     "y": 0.0,
+     "w": 31.5,
+     "h": 22.5
+    },
+    {
+     "index": 4,
+     "frame_id": 1,
+     "type": "22.5x31.5 L",
+     "outer": "31.5x22.5",
+     "x": 119.0,
+     "y": 0.0,
+     "w": 31.5,
+     "h": 22.5
+    },
+    {
+     "index": 5,
+     "frame_id": 8,
+     "type": "31.5x41.5 P",
+     "outer": "31.5x41.5",
+     "x": 158.5,
+     "y": 0.0,
+     "w": 31.5,
+     "h": 41.5
+    },
+    {
+     "index": 6,
+     "frame_id": 9,
+     "type": "41.5x51.5 L",
+     "outer": "51.5x41.5",
+     "x": 0.0,
+     "y": 30.5,
+     "w": 51.5,
+     "h": 41.5
+    },
+    {
+     "index": 7,
+     "frame_id": 7,
+     "type": "31.5x41.5 P",
+     "outer": "31.5x41.5",
+     "x": 59.5,
+     "y": 30.5,
+     "w": 31.5,
+     "h": 41.5
+    },
+    {
+     "index": 8,
+     "frame_id": 10,
+     "type": "41.5x51.5 L",
+     "outer": "51.5x41.5",
+     "x": 99.0,
+     "y": 30.5,
+     "w": 51.5,
+     "h": 41.5
+    },
+    {
+     "index": 9,
+     "frame_id": 4,
+     "type": "22.5x31.5 L",
+     "outer": "31.5x22.5",
+     "x": 158.5,
+     "y": 49.5,
+     "w": 31.5,
+     "h": 22.5
+    },
+    {
+     "index": 10,
+     "frame_id": 15,
+     "type": "33.5x33.5",
+     "outer": "33.5x33.5",
+     "x": 0.0,
+     "y": 80.0,
+     "w": 33.5,
+     "h": 33.5
+    },
+    {
+     "index": 11,
+     "frame_id": 16,
+     "type": "33.5x33.5",
+     "outer": "33.5x33.5",
+     "x": 41.875,
+     "y": 80.0,
+     "w": 33.5,
+     "h": 33.5
+    },
+    {
+     "index": 12,
+     "frame_id": 12,
+     "type": "33.5x33.5",
+     "outer": "33.5x33.5",
+     "x": 83.75,
+     "y": 80.0,
+     "w": 33.5,
+     "h": 33.5
+    },
+    {
+     "index": 13,
+     "frame_id": 13,
+     "type": "33.5x33.5",
+     "outer": "33.5x33.5",
+     "x": 156.5,
+     "y": 80.0,
+     "w": 33.5,
+     "h": 33.5
+    },
+    {
+     "index": 14,
+     "frame_id": 5,
+     "type": "22.5x31.5 P",
+     "outer": "22.5x31.5",
+     "x": 125.625,
+     "y": 82.0,
+     "w": 22.5,
+     "h": 31.5
+    }
+   ],
+   "metrics": {
+    "max_gap_deviation": 2.0,
+    "mean_gap_deviation": 0.15384615384615413,
+    "notches": {
+     "top": 0.0,
+     "bottom": 0.0,
+     "left": 0.0,
+     "right": 0.0
+    },
+    "corners_filled": 4,
+    "dead_fraction": 0.046487363783909115,
+    "gaps": [
+     {
+      "a": 0,
+      "b": 1,
+      "horizontal": true,
+      "size": 8.166666666666664,
+      "mx": 35.58333333333333,
+      "my": 11.25
+     },
+     {
+      "a": 0,
+      "b": 5,
+      "horizontal": false,
+      "size": 8.0,
+      "mx": 15.75,
+      "my": 26.5
+     },
+     {
+      "a": 1,
+      "b": 2,
+      "horizontal": true,
+      "size": 8.166666666666657,
+      "mx": 75.24999999999999,
+      "my": 11.25
+     },
+     {
+      "a": 1,
+      "b": 5,
+      "horizontal": false,
+      "size": 8.0,
+      "mx": 45.58333333333333,
+      "my": 26.5
+     },
+     {
+      "a": 1,
+      "b": 6,
+      "horizontal": false,
+      "size": 8.0,
+      "mx": 65.33333333333333,
+      "my": 26.5
+     },
+     {
+      "a": 2,
+      "b": 3,
+      "horizontal": true,
+      "size": 8.166666666666686,
+      "mx": 114.91666666666666,
+      "my": 11.25
+     },
+     {
+      "a": 2,
+      "b": 6,
+      "horizontal": false,
+      "size": 8.0,
+      "mx": 85.16666666666666,
+      "my": 26.5
+     },
+     {
+      "a": 2,
+      "b": 7,
+      "horizontal": false,
+      "size": 8.0,
+      "mx": 104.91666666666666,
+      "my": 26.5
+     },
+     {
+      "a": 3,
+      "b": 4,
+      "horizontal": true,
+      "size": 8.0,
+      "mx": 154.5,
+      "my": 11.25
+     },
+     {
+      "a": 3,
+      "b": 7,
+      "horizontal": false,
+      "size": 8.0,
+      "mx": 134.75,
+      "my": 26.5
+     },
+     {
+      "a": 4,
+      "b": 8,
+      "horizontal": false,
+      "size": 8.0,
+      "mx": 174.25,
+      "my": 45.5
+     },
+     {
+      "a": 5,
+      "b": 6,
+      "horizontal": true,
+      "size": 8.0,
+      "mx": 55.5,
+      "my": 51.25
+     },
+     {
+      "a": 5,
+      "b": 9,
+      "horizontal": false,
+      "size": 8.0,
+      "mx": 16.75,
+      "my": 76.0
+     },
+     {
+      "a": 5,
+      "b": 10,
+      "horizontal": false,
+      "size": 8.0,
+      "mx": 46.6875,
+      "my": 76.0
+     },
+     {
+      "a": 6,
+      "b": 7,
+      "horizontal": true,
+      "size": 8.0,
+      "mx": 95.0,
+      "my": 51.25
+     },
+     {
+      "a": 6,
+      "b": 10,
+      "horizontal": false,
+      "size": 8.0,
+      "mx": 67.4375,
+      "my": 76.0
+     },
+     {
+      "a": 6,
+      "b": 11,
+      "horizontal": false,
+      "size": 8.0,
+      "mx": 87.375,
+      "my": 76.0
+     },
+     {
+      "a": 7,
+      "b": 4,
+      "horizontal": true,
+      "size": 8.0,
+      "mx": 154.5,
+      "my": 36.0
+     },
+     {
+      "a": 7,
+      "b": 8,
+      "horizontal": true,
+      "size": 8.0,
+      "mx": 154.5,
+      "my": 60.75
+     },
+     {
+      "a": 7,
+      "b": 11,
+      "horizontal": false,
+      "size": 8.0,
+      "mx": 108.125,
+      "my": 76.0
+     },
+     {
+      "a": 7,
+      "b": 13,
+      "horizontal": false,
+      "size": 10.0,
+      "mx": 136.875,
+      "my": 77.0
+     },
+     {
+      "a": 8,
+      "b": 12,
+      "horizontal": false,
+      "size": 8.0,
+      "mx": 174.25,
+      "my": 76.0
+     },
+     {
+      "a": 9,
+      "b": 10,
+      "horizontal": true,
+      "size": 8.375,
+      "mx": 37.6875,
+      "my": 96.75
+     },
+     {
+      "a": 10,
+      "b": 11,
+      "horizontal": true,
+      "size": 8.375,
+      "mx": 79.5625,
+      "my": 96.75
+     },
+     {
+      "a": 11,
+      "b": 13,
+      "horizontal": true,
+      "size": 8.375,
+      "mx": 121.4375,
+      "my": 97.75
+     },
+     {
+      "a": 13,
+      "b": 12,
+      "horizontal": true,
+      "size": 8.375,
+      "mx": 152.3125,
+      "my": 97.75
+     }
+    ],
+    "large_frames": {
+     "count": 2,
+     "touching_pairs": 0,
+     "touching_edge_cm": 0.0,
+     "min_centre_distance": 99.0
+    },
+    "entropy": {
+     "total": 0.7147674463835976,
+     "type_mix": 0.7554983569629616,
+     "variety": 0.8,
+     "stagger": 0.5535714285714286,
+     "lines": 0.75,
+     "through_lines": 2
+    }
+   }
+  },
+  {
+   "id": 2,
+   "width": 172.5,
+   "height": 125.5,
+   "gap": 4.5,
+   "cost": 62.696865919689756,
+   "tree": [
+    "V",
+    [
+     "H",
+     [
+      "H",
+      1,
+      3
+     ],
+     [
+      "H",
+      0,
+      7
+     ]
+    ],
+    [
+     "H",
+     [
+      "V",
+      16,
+      [
+       "V",
+       [
+        "V",
+        15,
+        5
+       ],
+       14
+      ]
+     ],
+     [
+      "V",
+      [
+       "H",
+       [
+        "H",
+        4,
+        2
+       ],
+       12
+      ],
+      [
+       "V",
+       [
+        "H",
+        10,
+        9
+       ],
+       [
+        "H",
+        11,
+        6
+       ]
+      ]
+     ]
+    ]
+   ],
+   "frames": [
+    {
+     "index": 1,
+     "frame_id": 1,
+     "type": "22.5x31.5 L",
+     "outer": "31.5x22.5",
+     "x": 0.0,
+     "y": 0.0,
+     "w": 31.5,
+     "h": 22.5
+    },
+    {
+     "index": 2,
+     "frame_id": 16,
+     "type": "33.5x33.5",
+     "outer": "33.5x33.5",
+     "x": 36.0,
+     "y": 0.0,
+     "w": 33.5,
+     "h": 33.5
+    },
+    {
+     "index": 3,
+     "frame_id": 15,
+     "type": "33.5x33.5",
+     "outer": "33.5x33.5",
+     "x": 74.0,
+     "y": 0.0,
+     "w": 33.5,
+     "h": 33.5
+    },
+    {
+     "index": 4,
+     "frame_id": 5,
+     "type": "22.5x31.5 P",
+     "outer": "22.5x31.5",
+     "x": 112.0,
+     "y": 0.0,
+     "w": 22.5,
+     "h": 31.5
+    },
+    {
+     "index": 5,
+     "frame_id": 14,
+     "type": "33.5x33.5",
+     "outer": "33.5x33.5",
+     "x": 139.0,
+     "y": 0.0,
+     "w": 33.5,
+     "h": 33.5
+    },
+    {
+     "index": 6,
+     "frame_id": 3,
+     "type": "22.5x31.5 L",
+     "outer": "31.5x22.5",
+     "x": 0.0,
+     "y": 28.0,
+     "w": 31.5,
+     "h": 22.5
+    },
+    {
+     "index": 7,
+     "frame_id": 4,
+     "type": "22.5x31.5 L",
+     "outer": "31.5x22.5",
+     "x": 37.0,
+     "y": 38.0,
+     "w": 31.5,
+     "h": 22.5
+    },
+    {
+     "index": 8,
+     "frame_id": 10,
+     "type": "41.5x51.5 L",
+     "outer": "51.5x41.5",
+     "x": 74.5,
+     "y": 38.0,
+     "w": 51.5,
+     "h": 41.5
+    },
+    {
+     "index": 9,
+     "frame_id": 11,
+     "type": "41.5x51.5 P",
+     "outer": "41.5x51.5",
+     "x": 131.0,
+     "y": 38.0,
+     "w": 41.5,
+     "h": 51.5
+    },
+    {
+     "index": 10,
+     "frame_id": 0,
+     "type": "22.5x31.5 L",
+     "outer": "31.5x22.5",
+     "x": 0.0,
+     "y": 56.0,
+     "w": 31.5,
+     "h": 22.5
+    },
+    {
+     "index": 11,
+     "frame_id": 2,
+     "type": "22.5x31.5 L",
+     "outer": "31.5x22.5",
+     "x": 37.0,
+     "y": 65.0,
+     "w": 31.5,
+     "h": 22.5
+    },
+    {
+     "index": 12,
+     "frame_id": 7,
+     "type": "31.5x41.5 P",
+     "outer": "31.5x41.5",
+     "x": 0.0,
+     "y": 84.0,
+     "w": 31.5,
+     "h": 41.5
+    },
+    {
+     "index": 13,
+     "frame_id": 9,
+     "type": "41.5x51.5 L",
+     "outer": "51.5x41.5",
+     "x": 74.5,
+     "y": 84.0,
+     "w": 51.5,
+     "h": 41.5
+    },
+    {
+     "index": 14,
+     "frame_id": 12,
+     "type": "33.5x33.5",
+     "outer": "33.5x33.5",
+     "x": 36.0,
+     "y": 92.0,
+     "w": 33.5,
+     "h": 33.5
+    },
+    {
+     "index": 15,
+     "frame_id": 6,
+     "type": "31.5x41.5 L",
+     "outer": "41.5x31.5",
+     "x": 131.0,
+     "y": 94.0,
+     "w": 41.5,
+     "h": 31.5
+    }
+   ],
+   "metrics": {
+    "max_gap_deviation": 2.0,
+    "mean_gap_deviation": 0.48,
+    "notches": {
+     "top": 0.0,
+     "bottom": 0.0,
+     "left": 0.0,
+     "right": 0.0
+    },
+    "corners_filled": 4,
+    "dead_fraction": 0.03470177261966626,
+    "gaps": [
+     {
+      "a": 0,
+      "b": 1,
+      "horizontal": true,
+      "size": 4.5,
+      "mx": 33.75,
+      "my": 11.25
+     },
+     {
+      "a": 0,
+      "b": 5,
+      "horizontal": false,
+      "size": 5.5,
+      "mx": 15.75,
+      "my": 25.25
+     },
+     {
+      "a": 1,
+      "b": 2,
+      "horizontal": true,
+      "size": 4.5,
+      "mx": 71.75,
+      "my": 16.75
+     },
+     {
+      "a": 1,
+      "b": 6,
+      "horizontal": false,
+      "size": 4.5,
+      "mx": 52.75,
+      "my": 35.75
+     },
+     {
+      "a": 2,
+      "b": 3,
+      "horizontal": true,
+      "size": 4.5,
+      "mx": 109.75,
+      "my": 15.75
+     },
+     {
+      "a": 2,
+      "b": 7,
+      "horizontal": false,
+      "size": 4.5,
+      "mx": 91.0,
+      "my": 35.75
+     },
+     {
+      "a": 3,
+      "b": 4,
+      "horizontal": true,
+      "size": 4.5,
+      "mx": 136.75,
+      "my": 15.75
+     },
+     {
+      "a": 3,
+      "b": 7,
+      "horizontal": false,
+      "size": 6.5,
+      "mx": 119.0,
+      "my": 34.75
+     },
+     {
+      "a": 4,
+      "b": 8,
+      "horizontal": false,
+      "size": 4.5,
+      "mx": 155.75,
+      "my": 35.75
+     },
+     {
+      "a": 5,
+      "b": 1,
+      "horizontal": true,
+      "size": 4.5,
+      "mx": 33.75,
+      "my": 30.75
+     },
+     {
+      "a": 5,
+      "b": 6,
+      "horizontal": true,
+      "size": 5.5,
+      "mx": 34.25,
+      "my": 44.25
+     },
+     {
+      "a": 5,
+      "b": 9,
+      "horizontal": false,
+      "size": 5.5,
+      "mx": 15.75,
+      "my": 53.25
+     },
+     {
+      "a": 6,
+      "b": 7,
+      "horizontal": true,
+      "size": 6.0,
+      "mx": 71.5,
+      "my": 49.25
+     },
+     {
+      "a": 6,
+      "b": 10,
+      "horizontal": false,
+      "size": 4.5,
+      "mx": 52.75,
+      "my": 62.75
+     },
+     {
+      "a": 7,
+      "b": 8,
+      "horizontal": true,
+      "size": 5.0,
+      "mx": 128.5,
+      "my": 58.75
+     },
+     {
+      "a": 7,
+      "b": 12,
+      "horizontal": false,
+      "size": 4.5,
+      "mx": 100.25,
+      "my": 81.75
+     },
+     {
+      "a": 8,
+      "b": 14,
+      "horizontal": false,
+      "size": 4.5,
+      "mx": 151.75,
+      "my": 91.75
+     },
+     {
+      "a": 9,
+      "b": 10,
+      "horizontal": true,
+      "size": 5.5,
+      "mx": 34.25,
+      "my": 71.75
+     },
+     {
+      "a": 9,
+      "b": 11,
+      "horizontal": false,
+      "size": 5.5,
+      "mx": 15.75,
+      "my": 81.25
+     },
+     {
+      "a": 10,
+      "b": 7,
+      "horizontal": true,
+      "size": 6.0,
+      "mx": 71.5,
+      "my": 72.25
+     },
+     {
+      "a": 10,
+      "b": 13,
+      "horizontal": false,
+      "size": 4.5,
+      "mx": 52.75,
+      "my": 89.75
+     },
+     {
+      "a": 11,
+      "b": 13,
+      "horizontal": true,
+      "size": 4.5,
+      "mx": 33.75,
+      "my": 108.75
+     },
+     {
+      "a": 12,
+      "b": 8,
+      "horizontal": true,
+      "size": 5.0,
+      "mx": 128.5,
+      "my": 86.75
+     },
+     {
+      "a": 12,
+      "b": 14,
+      "horizontal": true,
+      "size": 5.0,
+      "mx": 128.5,
+      "my": 109.75
+     },
+     {
+      "a": 13,
+      "b": 12,
+      "horizontal": true,
+      "size": 5.0,
+      "mx": 72.0,
+      "my": 108.75
+     }
+    ],
+    "large_frames": {
+     "count": 3,
+     "touching_pairs": 3,
+     "touching_edge_cm": 98.5,
+     "min_centre_distance": 46.0
+    },
+    "entropy": {
+     "total": 0.7150783520077559,
+     "type_mix": 0.8784952262128423,
+     "variety": 0.6818181818181818,
+     "stagger": 0.55,
+     "lines": 0.75,
+     "through_lines": 2
+    }
+   }
+  },
+  {
+   "id": 3,
+   "width": 190.0,
+   "height": 113.5,
+   "gap": 8.0,
+   "cost": 38.74977833513229,
+   "tree": [
+    "H",
+    [
+     "V",
+     12,
+     [
+      "V",
+      [
+       "V",
+       [
+        "V",
+        5,
+        15
+       ],
+       16
+      ],
+      13
+     ]
+    ],
+    [
+     "V",
+     [
+      "V",
+      [
+       "H",
+       1,
+       7
+      ],
+      [
+       "H",
+       [
+        "V",
+        9,
+        10
+       ],
+       [
+        "V",
+        [
+         "V",
+         0,
+         4
+        ],
+        2
+       ]
+      ]
+     ],
+     [
+      "H",
+      3,
+      8
+     ]
+    ]
+   ],
+   "frames": [
+    {
+     "index": 1,
+     "frame_id": 12,
+     "type": "33.5x33.5",
+     "outer": "33.5x33.5",
+     "x": 0.0,
+     "y": 0.0,
+     "w": 33.5,
+     "h": 33.5
+    },
+    {
+     "index": 2,
+     "frame_id": 5,
+     "type": "22.5x31.5 P",
+     "outer": "22.5x31.5",
+     "x": 41.875,
+     "y": 0.0,
+     "w": 22.5,
+     "h": 31.5
+    },
+    {
+     "index": 3,
+     "frame_id": 15,
+     "type": "33.5x33.5",
+     "outer": "33.5x33.5",
+     "x": 72.75,
+     "y": 0.0,
+     "w": 33.5,
+     "h": 33.5
+    },
+    {
+     "index": 4,
+     "frame_id": 16,
+     "type": "33.5x33.5",
+     "outer": "33.5x33.5",
+     "x": 114.625,
+     "y": 0.0,
+     "w": 33.5,
+     "h": 33.5
+    },
+    {
+     "index": 5,
+     "frame_id": 13,
+     "type": "33.5x33.5",
+     "outer": "33.5x33.5",
+     "x": 156.5,
+     "y": 0.0,
+     "w": 33.5,
+     "h": 33.5
+    },
+    {
+     "index": 6,
+     "frame_id": 1,
+     "type": "22.5x31.5 L",
+     "outer": "31.5x22.5",
+     "x": 0.0,
+     "y": 41.5,
+     "w": 31.5,
+     "h": 22.5
+    },
+    {
+     "index": 7,
+     "frame_id": 9,
+     "type": "41.5x51.5 L",
+     "outer": "51.5x41.5",
+     "x": 39.5,
+     "y": 41.5,
+     "w": 51.5,
+     "h": 41.5
+    },
+    {
+     "index": 8,
+     "frame_id": 10,
+     "type": "41.5x51.5 L",
+     "outer": "51.5x41.5",
+     "x": 99.0,
+     "y": 41.5,
+     "w": 51.5,
+     "h": 41.5
+    },
+    {
+     "index": 9,
+     "frame_id": 3,
+     "type": "22.5x31.5 L",
+     "outer": "31.5x22.5",
+     "x": 158.5,
+     "y": 41.5,
+     "w": 31.5,
+     "h": 22.5
+    },
+    {
+     "index": 10,
+     "frame_id": 7,
+     "type": "31.5x41.5 P",
+     "outer": "31.5x41.5",
+     "x": 0.0,
+     "y": 72.0,
+     "w": 31.5,
+     "h": 41.5
+    },
+    {
+     "index": 11,
+     "frame_id": 8,
+     "type": "31.5x41.5 P",
+     "outer": "31.5x41.5",
+     "x": 158.5,
+     "y": 72.0,
+     "w": 31.5,
+     "h": 41.5
+    },
+    {
+     "index": 12,
+     "frame_id": 0,
+     "type": "22.5x31.5 L",
+     "outer": "31.5x22.5",
+     "x": 39.5,
+     "y": 91.0,
+     "w": 31.5,
+     "h": 22.5
+    },
+    {
+     "index": 13,
+     "frame_id": 4,
+     "type": "22.5x31.5 L",
+     "outer": "31.5x22.5",
+     "x": 79.25,
+     "y": 91.0,
+     "w": 31.5,
+     "h": 22.5
+    },
+    {
+     "index": 14,
+     "frame_id": 2,
+     "type": "22.5x31.5 L",
+     "outer": "31.5x22.5",
+     "x": 119.0,
+     "y": 91.0,
+     "w": 31.5,
+     "h": 22.5
+    }
+   ],
+   "metrics": {
+    "max_gap_deviation": 2.0,
+    "mean_gap_deviation": 0.16,
+    "notches": {
+     "top": 0.0,
+     "bottom": 0.0,
+     "left": 0.0,
+     "right": 0.0
+    },
+    "corners_filled": 4,
+    "dead_fraction": 0.04426153489450498,
+    "gaps": [
+     {
+      "a": 0,
+      "b": 1,
+      "horizontal": true,
+      "size": 8.375,
+      "mx": 37.6875,
+      "my": 15.75
+     },
+     {
+      "a": 0,
+      "b": 5,
+      "horizontal": false,
+      "size": 8.0,
+      "mx": 15.75,
+      "my": 37.5
+     },
+     {
+      "a": 1,
+      "b": 2,
+      "horizontal": true,
+      "size": 8.375,
+      "mx": 68.5625,
+      "my": 15.75
+     },
+     {
+      "a": 1,
+      "b": 6,
+      "horizontal": false,
+      "size": 10.0,
+      "mx": 53.125,
+      "my": 36.5
+     },
+     {
+      "a": 2,
+      "b": 3,
+      "horizontal": true,
+      "size": 8.375,
+      "mx": 110.4375,
+      "my": 16.75
+     },
+     {
+      "a": 2,
+      "b": 6,
+      "horizontal": false,
+      "size": 8.0,
+      "mx": 81.875,
+      "my": 37.5
+     },
+     {
+      "a": 2,
+      "b": 7,
+      "horizontal": false,
+      "size": 8.0,
+      "mx": 102.625,
+      "my": 37.5
+     },
+     {
+      "a": 3,
+      "b": 4,
+      "horizontal": true,
+      "size": 8.375,
+      "mx": 152.3125,
+      "my": 16.75
+     },
+     {
+      "a": 3,
+      "b": 7,
+      "horizontal": false,
+      "size": 8.0,
+      "mx": 131.375,
+      "my": 37.5
+     },
+     {
+      "a": 4,
+      "b": 8,
+      "horizontal": false,
+      "size": 8.0,
+      "mx": 174.25,
+      "my": 37.5
+     },
+     {
+      "a": 5,
+      "b": 6,
+      "horizontal": true,
+      "size": 8.0,
+      "mx": 35.5,
+      "my": 52.75
+     },
+     {
+      "a": 5,
+      "b": 9,
+      "horizontal": false,
+      "size": 8.0,
+      "mx": 15.75,
+      "my": 68.0
+     },
+     {
+      "a": 6,
+      "b": 7,
+      "horizontal": true,
+      "size": 8.0,
+      "mx": 95.0,
+      "my": 62.25
+     },
+     {
+      "a": 6,
+      "b": 11,
+      "horizontal": false,
+      "size": 8.0,
+      "mx": 55.25,
+      "my": 87.0
+     },
+     {
+      "a": 6,
+      "b": 12,
+      "horizontal": false,
+      "size": 8.0,
+      "mx": 85.125,
+      "my": 87.0
+     },
+     {
+      "a": 7,
+      "b": 8,
+      "horizontal": true,
+      "size": 8.0,
+      "mx": 154.5,
+      "my": 52.75
+     },
+     {
+      "a": 7,
+      "b": 10,
+      "horizontal": true,
+      "size": 8.0,
+      "mx": 154.5,
+      "my": 77.5
+     },
+     {
+      "a": 7,
+      "b": 12,
+      "horizontal": false,
+      "size": 8.0,
+      "mx": 104.875,
+      "my": 87.0
+     },
+     {
+      "a": 7,
+      "b": 13,
+      "horizontal": false,
+      "size": 8.0,
+      "mx": 134.75,
+      "my": 87.0
+     },
+     {
+      "a": 8,
+      "b": 10,
+      "horizontal": false,
+      "size": 8.0,
+      "mx": 174.25,
+      "my": 68.0
+     },
+     {
+      "a": 9,
+      "b": 6,
+      "horizontal": true,
+      "size": 8.0,
+      "mx": 35.5,
+      "my": 77.5
+     },
+     {
+      "a": 9,
+      "b": 11,
+      "horizontal": true,
+      "size": 8.0,
+      "mx": 35.5,
+      "my": 102.25
+     },
+     {
+      "a": 11,
+      "b": 12,
+      "horizontal": true,
+      "size": 8.25,
+      "mx": 75.125,
+      "my": 102.25
+     },
+     {
+      "a": 12,
+      "b": 13,
+      "horizontal": true,
+      "size": 8.25,
+      "mx": 114.875,
+      "my": 102.25
+     },
+     {
+      "a": 13,
+      "b": 10,
+      "horizontal": true,
+      "size": 8.0,
+      "mx": 154.5,
+      "my": 102.25
+     }
+    ],
+    "large_frames": {
+     "count": 2,
+     "touching_pairs": 1,
+     "touching_edge_cm": 41.5,
+     "min_centre_distance": 59.5
+    },
+    "entropy": {
+     "total": 0.6412555416216927,
+     "type_mix": 0.7554983569629616,
+     "variety": 0.7916666666666666,
+     "stagger": 0.5178571428571429,
+     "lines": 0.5,
+     "through_lines": 3
+    }
+   }
+  },
+  {
+   "id": 4,
+   "width": 187.0,
+   "height": 111.5,
+   "gap": 7.0,
+   "cost": 47.74826318361714,
+   "tree": [
+    "H",
+    [
+     "V",
+     [
+      "H",
+      1,
+      7
+     ],
+     [
+      "V",
+      [
+       "H",
+       3,
+       8
+      ],
+      [
+       "H",
+       [
+        "V",
+        10,
+        9
+       ],
+       [
+        "V",
+        4,
+        [
+         "V",
+         2,
+         0
+        ]
+       ]
+      ]
+     ]
+    ],
+    [
+     "V",
+     [
+      "V",
+      [
+       "V",
+       [
+        "V",
+        16,
+        12
+       ],
+       13
+      ],
+      5
+     ],
+     15
+    ]
+   ],
+   "frames": [
+    {
+     "index": 1,
+     "frame_id": 1,
+     "type": "22.5x31.5 L",
+     "outer": "31.5x22.5",
+     "x": 0.0,
+     "y": 0.0,
+     "w": 31.5,
+     "h": 22.5
+    },
+    {
+     "index": 2,
+     "frame_id": 3,
+     "type": "22.5x31.5 L",
+     "outer": "31.5x22.5",
+     "x": 38.5,
+     "y": 0.0,
+     "w": 31.5,
+     "h": 22.5
+    },
+    {
+     "index": 3,
+     "frame_id": 10,
+     "type": "41.5x51.5 L",
+     "outer": "51.5x41.5",
+     "x": 77.0,
+     "y": 0.0,
+     "w": 51.5,
+     "h": 41.5
+    },
+    {
+     "index": 4,
+     "frame_id": 9,
+     "type": "41.5x51.5 L",
+     "outer": "51.5x41.5",
+     "x": 135.5,
+     "y": 0.0,
+     "w": 51.5,
+     "h": 41.5
+    },
+    {
+     "index": 5,
+     "frame_id": 7,
+     "type": "31.5x41.5 P",
+     "outer": "31.5x41.5",
+     "x": 0.0,
+     "y": 29.5,
+     "w": 31.5,
+     "h": 41.5
+    },
+    {
+     "index": 6,
+     "frame_id": 8,
+     "type": "31.5x41.5 P",
+     "outer": "31.5x41.5",
+     "x": 38.5,
+     "y": 29.5,
+     "w": 31.5,
+     "h": 41.5
+    },
+    {
+     "index": 7,
+     "frame_id": 4,
+     "type": "22.5x31.5 L",
+     "outer": "31.5x22.5",
+     "x": 77.0,
+     "y": 48.5,
+     "w": 31.5,
+     "h": 22.5
+    },
+    {
+     "index": 8,
+     "frame_id": 2,
+     "type": "22.5x31.5 L",
+     "outer": "31.5x22.5",
+     "x": 116.25,
+     "y": 48.5,
+     "w": 31.5,
+     "h": 22.5
+    },
+    {
+     "index": 9,
+     "frame_id": 0,
+     "type": "22.5x31.5 L",
+     "outer": "31.5x22.5",
+     "x": 155.5,
+     "y": 48.5,
+     "w": 31.5,
+     "h": 22.5
+    },
+    {
+     "index": 10,
+     "frame_id": 16,
+     "type": "33.5x33.5",
+     "outer": "33.5x33.5",
+     "x": 0.0,
+     "y": 78.0,
+     "w": 33.5,
+     "h": 33.5
+    },
+    {
+     "index": 11,
+     "frame_id": 12,
+     "type": "33.5x33.5",
+     "outer": "33.5x33.5",
+     "x": 41.125,
+     "y": 78.0,
+     "w": 33.5,
+     "h": 33.5
+    },
+    {
+     "index": 12,
+     "frame_id": 13,
+     "type": "33.5x33.5",
+     "outer": "33.5x33.5",
+     "x": 82.25,
+     "y": 78.0,
+     "w": 33.5,
+     "h": 33.5
+    },
+    {
+     "index": 13,
+     "frame_id": 15,
+     "type": "33.5x33.5",
+     "outer": "33.5x33.5",
+     "x": 153.5,
+     "y": 78.0,
+     "w": 33.5,
+     "h": 33.5
+    },
+    {
+     "index": 14,
+     "frame_id": 5,
+     "type": "22.5x31.5 P",
+     "outer": "22.5x31.5",
+     "x": 123.375,
+     "y": 80.0,
+     "w": 22.5,
+     "h": 31.5
+    }
+   ],
+   "metrics": {
+    "max_gap_deviation": 2.0,
+    "mean_gap_deviation": 0.2608695652173913,
+    "notches": {
+     "top": 0.0,
+     "bottom": 0.0,
+     "left": 0.0,
+     "right": 0.0
+    },
+    "corners_filled": 4,
+    "dead_fraction": 0.039309608882281,
+    "gaps": [
+     {
+      "a": 0,
+      "b": 1,
+      "horizontal": true,
+      "size": 7.0,
+      "mx": 35.0,
+      "my": 11.25
+     },
+     {
+      "a": 0,
+      "b": 4,
+      "horizontal": false,
+      "size": 7.0,
+      "mx": 15.75,
+      "my": 26.0
+     },
+     {
+      "a": 1,
+      "b": 2,
+      "horizontal": true,
+      "size": 7.0,
+      "mx": 73.5,
+      "my": 11.25
+     },
+     {
+      "a": 1,
+      "b": 5,
+      "horizontal": false,
+      "size": 7.0,
+      "mx": 54.25,
+      "my": 26.0
+     },
+     {
+      "a": 2,
+      "b": 3,
+      "horizontal": true,
+      "size": 7.0,
+      "mx": 132.0,
+      "my": 20.75
+     },
+     {
+      "a": 2,
+      "b": 6,
+      "horizontal": false,
+      "size": 7.0,
+      "mx": 92.75,
+      "my": 45.0
+     },
+     {
+      "a": 2,
+      "b": 7,
+      "horizontal": false,
+      "size": 7.0,
+      "mx": 122.375,
+      "my": 45.0
+     },
+     {
+      "a": 3,
+      "b": 7,
+      "horizontal": false,
+      "size": 7.0,
+      "mx": 141.625,
+      "my": 45.0
+     },
+     {
+      "a": 3,
+      "b": 8,
+      "horizontal": false,
+      "size": 7.0,
+      "mx": 171.25,
+      "my": 45.0
+     },
+     {
+      "a": 4,
+      "b": 5,
+      "horizontal": true,
+      "size": 7.0,
+      "mx": 35.0,
+      "my": 50.25
+     },
+     {
+      "a": 4,
+      "b": 9,
+      "horizontal": false,
+      "size": 7.0,
+      "mx": 15.75,
+      "my": 74.5
+     },
+     {
+      "a": 5,
+      "b": 2,
+      "horizontal": true,
+      "size": 7.0,
+      "mx": 73.5,
+      "my": 35.5
+     },
+     {
+      "a": 5,
+      "b": 6,
+      "horizontal": true,
+      "size": 7.0,
+      "mx": 73.5,
+      "my": 59.75
+     },
+     {
+      "a": 5,
+      "b": 10,
+      "horizontal": false,
+      "size": 7.0,
+      "mx": 55.5625,
+      "my": 74.5
+     },
+     {
+      "a": 6,
+      "b": 7,
+      "horizontal": true,
+      "size": 7.75,
+      "mx": 112.375,
+      "my": 59.75
+     },
+     {
+      "a": 6,
+      "b": 11,
+      "horizontal": false,
+      "size": 7.0,
+      "mx": 95.375,
+      "my": 74.5
+     },
+     {
+      "a": 7,
+      "b": 8,
+      "horizontal": true,
+      "size": 7.75,
+      "mx": 151.625,
+      "my": 59.75
+     },
+     {
+      "a": 7,
+      "b": 13,
+      "horizontal": false,
+      "size": 9.0,
+      "mx": 134.625,
+      "my": 75.5
+     },
+     {
+      "a": 8,
+      "b": 12,
+      "horizontal": false,
+      "size": 7.0,
+      "mx": 171.25,
+      "my": 74.5
+     },
+     {
+      "a": 9,
+      "b": 10,
+      "horizontal": true,
+      "size": 7.625,
+      "mx": 37.3125,
+      "my": 94.75
+     },
+     {
+      "a": 10,
+      "b": 11,
+      "horizontal": true,
+      "size": 7.625,
+      "mx": 78.4375,
+      "my": 94.75
+     },
+     {
+      "a": 11,
+      "b": 13,
+      "horizontal": true,
+      "size": 7.625,
+      "mx": 119.5625,
+      "my": 95.75
+     },
+     {
+      "a": 13,
+      "b": 12,
+      "horizontal": true,
+      "size": 7.625,
+      "mx": 149.6875,
+      "my": 95.75
+     }
+    ],
+    "large_frames": {
+     "count": 2,
+     "touching_pairs": 1,
+     "touching_edge_cm": 41.5,
+     "min_centre_distance": 58.5
+    },
+    "entropy": {
+     "total": 0.6137934204095715,
+     "type_mix": 0.7554983569629616,
+     "variety": 0.6818181818181818,
+     "stagger": 0.5178571428571429,
+     "lines": 0.5,
+     "through_lines": 3
+    }
+   }
+  }
+ ]
+}

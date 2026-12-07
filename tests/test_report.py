@@ -32,13 +32,13 @@ def test_report_tex_and_json(tmp_path):
     out = tmp_path / "report"
     rc = report.main([str(a), str(b), "--xlsx", str(XLSX), "--out", str(out), "--no-compile", "--layouts", "5"])
     assert rc == 0
-    tex = (out / "report.tex").read_text()
+    tex = (out / "Bilderwand-existing-frames.tex").read_text()
     assert r"\tableofcontents" in tex
     assert r"\section{free-gap}" in tex and r"\section{gap-3}" in tex
     assert tex.count(r"\addcontentsline{toc}{subsection}") == 3  # one entry per layout page
     assert r"\label{lay:gap-3:1}" in tex and r"\hyperref[lay:gap-3:1]" in tex
     assert "gap = 3, seed = 1" in tex  # parameters that differ from the baseline
-    data = json.loads((out / "report.json").read_text())
+    data = json.loads((out / "Bilderwand-existing-frames.json").read_text())
     assert [p["name"] for p in data["paradigms"]] == ["free-gap", "gap-3"]
     assert len(data["combined"]) == 2  # the shared layout is merged
     shared = next(r for r in data["combined"] if len(r["found_by"]) == 2)

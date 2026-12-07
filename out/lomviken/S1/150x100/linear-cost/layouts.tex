@@ -1,0 +1,457 @@
+\documentclass[a4paper,landscape,10pt]{article}
+\usepackage[margin=10mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\setlength{\parindent}{0pt}
+\definecolor{ft0}{HTML}{CFE4F2}
+\definecolor{ft1}{HTML}{FBE2B4}
+\definecolor{ft2}{HTML}{D4E9CC}
+\definecolor{ft3}{HTML}{E5D3EA}
+\pagestyle{empty}
+\begin{document}
+
+{\LARGE\bfseries Bilderwand -- layout candidates}\\[4pt]
+{\small Target 150x100 cm $\pm$ 10.0 cm, nominal gap free in
+[3.0, 10.0] cm, orientation fixed, sizes are measured outer dimensions.
+Max.\ gap deviation = largest difference between an actual gap and the layout's nominal gap;
+notches = parts of the outer border not covered by a frame or a regular gap. Ranked by a combined
+score (gap uniformity first, border sharpness second, then number of frames).}\\[10pt]
+\begin{minipage}[t]{0.6\textwidth}\vspace{0pt}
+\begin{tabular}{@{}r l r r r r l c r@{}}
+\toprule
+\# & size (cm) & gap & frames & max dev & mean dev & notches & corners & entropy \\
+\midrule
+1 & 157.0 $\times$ 90.5 & 7 & 10 & 4.5 & 1.19 & none & 4/4 & 0.62 \\
+2 & 157.0 $\times$ 90.5 & 7 & 10 & 4.5 & 1.36 & 23 cm & 4/4 & 0.61 \\
+3 & 146.0 $\times$ 101.5 & 3 & 10 & 5.5 & 1.17 & 24 cm & 4/4 & 0.83 \\
+4 & 157.0 $\times$ 90.5 & 7 & 10 & 9.0 & 1.36 & none & 4/4 & 0.59 \\
+\bottomrule
+\end{tabular}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.36\textwidth}\vspace{0pt}
+{\bfseries Inventory}\\[4pt]
+\begin{tabular}{@{}c l l r@{}}
+\toprule
+ & format & outer w $\times$ h & photos \\
+\midrule
+\tikz[baseline=-0.6ex]\fill[ft0,draw=black!60] (0,0) rectangle (1.2ex,1.2ex); & 21$\times$30 L & 31.5$\times$22.5 & 5 \\
+\tikz[baseline=-0.6ex]\fill[ft0,draw=black!60] (0,0) rectangle (1.2ex,1.2ex); & 21$\times$30 P & 22.5$\times$31.5 & 1 \\
+\tikz[baseline=-0.6ex]\fill[ft1,draw=black!60] (0,0) rectangle (1.2ex,1.2ex); & 30$\times$40 L & 41.5$\times$31.5 & 1 \\
+\tikz[baseline=-0.6ex]\fill[ft1,draw=black!60] (0,0) rectangle (1.2ex,1.2ex); & 30$\times$40 P & 31.5$\times$41.5 & 2 \\
+\tikz[baseline=-0.6ex]\fill[ft3,draw=black!60] (0,0) rectangle (1.2ex,1.2ex); & 40$\times$50 L & 51.5$\times$41.5 & 2 \\
+\tikz[baseline=-0.6ex]\fill[ft3,draw=black!60] (0,0) rectangle (1.2ex,1.2ex); & 40$\times$50 P & 41.5$\times$51.5 & 1 \\
+\bottomrule
+\end{tabular}
+\\[8pt]
+{\scriptsize Search parameters: target = 150x100, tol = 10.0, gap\_min = 3.0, gap\_max = 10.0, gap\_mode = free, delta = 0.5, slack\_rule = even, cost\_shape = linear, min\_frames = 8, frame\_bonus = 0.0, runs = 33, iters = 1.06 min, seed = 0, inventory = Bilderwand-LOMVIKEN.toml, scenario = S1, frame\_tiebreak = none, reprint\_cost = 1.0}
+\end{minipage}
+\clearpage
+
+\begin{minipage}[t]{0.74\textwidth}\vspace{0pt}
+{\LARGE\bfseries Layout 1}\hspace{1.5em}{\large 157.0 $\times$ 90.5 cm \quad gap 7 cm \quad 10 frames}\\[8pt]
+\begin{tikzpicture}[x=1mm, y=-1mm]
+\draw[gray!70, dashed, line width=0.4pt] (0,0) rectangle (157.00,90.50);
+\filldraw[fill=ft1, draw=black!80, line width=0.5pt] (0.00,0.00) rectangle (41.50,31.50);
+\node[align=center, inner sep=0pt] at (20.75,15.75) {\footnotesize 30$\times$40\\[-1pt]\tiny 41.5$\times$31.5};
+\node[anchor=north west, inner sep=1.2pt, font=\tiny, text=black!60] at (0.00,0.00) {1};
+\filldraw[fill=ft0, draw=black!80, line width=0.5pt] (48.50,0.00) rectangle (80.00,22.50);
+\node[align=center, inner sep=0pt] at (64.25,11.25) {\footnotesize 21$\times$30\\[-1pt]\tiny 31.5$\times$22.5};
+\node[anchor=north west, inner sep=1.2pt, font=\tiny, text=black!60] at (48.50,0.00) {2};
+\filldraw[fill=ft0, draw=black!80, line width=0.5pt] (87.00,0.00) rectangle (118.50,22.50);
+\node[align=center, inner sep=0pt] at (102.75,11.25) {\footnotesize 21$\times$30\\[-1pt]\tiny 31.5$\times$22.5};
+\node[anchor=north west, inner sep=1.2pt, font=\tiny, text=black!60] at (87.00,0.00) {3};
+\filldraw[fill=ft1, draw=black!80, line width=0.5pt] (125.50,0.00) rectangle (157.00,41.50);
+\node[align=center, inner sep=0pt] at (141.25,20.75) {\footnotesize 30$\times$40\\[-1pt]\tiny 31.5$\times$41.5};
+\node[anchor=north west, inner sep=1.2pt, font=\tiny, text=black!60] at (125.50,0.00) {4};
+\filldraw[fill=ft0, draw=black!80, line width=0.5pt] (53.00,29.50) rectangle (75.50,61.00);
+\node[align=center, inner sep=0pt] at (64.25,45.25) {\footnotesize 21$\times$30\\[-1pt]\tiny 22.5$\times$31.5};
+\node[anchor=north west, inner sep=1.2pt, font=\tiny, text=black!60] at (53.00,29.50) {5};
+\filldraw[fill=ft0, draw=black!80, line width=0.5pt] (87.00,34.00) rectangle (118.50,56.50);
+\node[align=center, inner sep=0pt] at (102.75,45.25) {\footnotesize 21$\times$30\\[-1pt]\tiny 31.5$\times$22.5};
+\node[anchor=north west, inner sep=1.2pt, font=\tiny, text=black!60] at (87.00,34.00) {6};
+\filldraw[fill=ft3, draw=black!80, line width=0.5pt] (0.00,39.00) rectangle (41.50,90.50);
+\node[align=center, inner sep=0pt] at (20.75,64.75) {\footnotesize 40$\times$50\\[-1pt]\tiny 41.5$\times$51.5};
+\node[anchor=north west, inner sep=1.2pt, font=\tiny, text=black!60] at (0.00,39.00) {7};
+\filldraw[fill=ft1, draw=black!80, line width=0.5pt] (125.50,49.00) rectangle (157.00,90.50);
+\node[align=center, inner sep=0pt] at (141.25,69.75) {\footnotesize 30$\times$40\\[-1pt]\tiny 31.5$\times$41.5};
+\node[anchor=north west, inner sep=1.2pt, font=\tiny, text=black!60] at (125.50,49.00) {8};
+\filldraw[fill=ft0, draw=black!80, line width=0.5pt] (48.50,68.00) rectangle (80.00,90.50);
+\node[align=center, inner sep=0pt] at (64.25,79.25) {\footnotesize 21$\times$30\\[-1pt]\tiny 31.5$\times$22.5};
+\node[anchor=north west, inner sep=1.2pt, font=\tiny, text=black!60] at (48.50,68.00) {9};
+\filldraw[fill=ft0, draw=black!80, line width=0.5pt] (87.00,68.00) rectangle (118.50,90.50);
+\node[align=center, inner sep=0pt] at (102.75,79.25) {\footnotesize 21$\times$30\\[-1pt]\tiny 31.5$\times$22.5};
+\node[anchor=north west, inner sep=1.2pt, font=\tiny, text=black!60] at (87.00,68.00) {10};
+\node[font=\tiny, text=red, fill=white, inner sep=0.3pt] at (20.75,35.25) {7.5};
+\node[font=\tiny, text=red, fill=white, inner sep=0.3pt] at (102.75,28.25) {11.5};
+\node[font=\tiny, text=red, fill=white, inner sep=0.3pt] at (141.25,45.25) {7.5};
+\node[font=\tiny, text=red, fill=white, inner sep=0.3pt, rotate=90] at (81.25,45.25) {11.5};
+\node[font=\tiny, text=red, fill=white, inner sep=0.3pt] at (102.75,62.25) {11.5};
+\node[font=\tiny, text=red, fill=white, inner sep=0.3pt, rotate=90] at (47.25,50.00) {11.5};
+\draw[Bar-Bar, gray] (0,96.50) -- (157.00,96.50) node[midway, below=1pt, font=\small, text=black] {157.0 cm};
+\draw[Bar-Bar, gray] (163.00,0) -- (163.00,90.50) node[midway, right=1pt, font=\small, text=black, rotate=-90, anchor=north] {90.5 cm};
+\end{tikzpicture}\\[4pt]
+{\scriptsize Scale 1:10 (1 mm = 1 cm). Red numbers mark gaps that deviate from the nominal gap by more than 0.25 cm. Small grey numbers index the coordinate table.}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.25\textwidth}\vspace{0pt}
+\small
+\begin{tabular}{@{}l l@{}}
+\toprule
+Outer size & 157.0 $\times$ 90.5 cm \\
+Nominal gap & 7 cm \\
+Actual gaps & 7.0 -- 11.5 cm \\
+Max.\ deviation & 4.5 cm \\
+Mean deviation & 1.19 cm \\
+Border notches & none \\
+Corners filled & 4 / 4 \\
+Frames used & 10 of 12 \\
+Large frames & {\scriptsize 1} \\
+Entropy & 0.62 \\
+\quad {\scriptsize mix / variety} & {\scriptsize 0.70 / 0.75} \\
+\quad {\scriptsize stagger / lines} & {\scriptsize 0.55 / 0.50 (3 through)} \\
+\bottomrule
+\end{tabular}
+
+\vspace{8pt}
+\scriptsize
+\begin{tabular}{@{}c l l r r@{}}
+\toprule
+ & format & outer w $\times$ h & used & have \\
+\midrule
+\tikz[baseline=-0.6ex]\fill[ft0,draw=black!60] (0,0) rectangle (1.2ex,1.2ex); & 21$\times$30 L & 31.5$\times$22.5 & 5 & 5 \\
+\tikz[baseline=-0.6ex]\fill[ft0,draw=black!60] (0,0) rectangle (1.2ex,1.2ex); & 21$\times$30 P & 22.5$\times$31.5 & 1 & 1 \\
+\tikz[baseline=-0.6ex]\fill[ft1,draw=black!60] (0,0) rectangle (1.2ex,1.2ex); & 30$\times$40 L & 41.5$\times$31.5 & 1 & 1 \\
+\tikz[baseline=-0.6ex]\fill[ft1,draw=black!60] (0,0) rectangle (1.2ex,1.2ex); & 30$\times$40 P & 31.5$\times$41.5 & 2 & 2 \\
+\tikz[baseline=-0.6ex]\fill[ft3,draw=black!60] (0,0) rectangle (1.2ex,1.2ex); & 40$\times$50 L & 51.5$\times$41.5 & 0 & 2 \\
+\tikz[baseline=-0.6ex]\fill[ft3,draw=black!60] (0,0) rectangle (1.2ex,1.2ex); & 40$\times$50 P & 41.5$\times$51.5 & 1 & 1 \\
+\bottomrule
+\end{tabular}
+
+\vspace{8pt}
+{\bfseries Positions} (top-left corner, cm)\\[2pt]
+\tiny
+\begin{tabular}{@{}r l r r@{}}
+\toprule
+\# & frame w $\times$ h & x & y \\
+\midrule
+1 & 41.5 $\times$ 31.5 & 0.0 & 0.0 \\
+2 & 31.5 $\times$ 22.5 & 48.5 & 0.0 \\
+3 & 31.5 $\times$ 22.5 & 87.0 & 0.0 \\
+4 & 31.5 $\times$ 41.5 & 125.5 & 0.0 \\
+5 & 22.5 $\times$ 31.5 & 53.0 & 29.5 \\
+6 & 31.5 $\times$ 22.5 & 87.0 & 34.0 \\
+7 & 41.5 $\times$ 51.5 & 0.0 & 39.0 \\
+8 & 31.5 $\times$ 41.5 & 125.5 & 49.0 \\
+9 & 31.5 $\times$ 22.5 & 48.5 & 68.0 \\
+10 & 31.5 $\times$ 22.5 & 87.0 & 68.0 \\
+\bottomrule
+\end{tabular}
+\end{minipage}
+\clearpage
+
+\begin{minipage}[t]{0.74\textwidth}\vspace{0pt}
+{\LARGE\bfseries Layout 2}\hspace{1.5em}{\large 157.0 $\times$ 90.5 cm \quad gap 7 cm \quad 10 frames}\\[8pt]
+\begin{tikzpicture}[x=1mm, y=-1mm]
+\draw[gray!70, dashed, line width=0.4pt] (0,0) rectangle (157.00,90.50);
+\filldraw[fill=ft0, draw=black!80, line width=0.5pt] (0.00,0.00) rectangle (31.50,22.50);
+\node[align=center, inner sep=0pt] at (15.75,11.25) {\footnotesize 21$\times$30\\[-1pt]\tiny 31.5$\times$22.5};
+\node[anchor=north west, inner sep=1.2pt, font=\tiny, text=black!60] at (0.00,0.00) {1};
+\filldraw[fill=ft0, draw=black!80, line width=0.5pt] (38.50,0.00) rectangle (70.00,22.50);
+\node[align=center, inner sep=0pt] at (54.25,11.25) {\footnotesize 21$\times$30\\[-1pt]\tiny 31.5$\times$22.5};
+\node[anchor=north west, inner sep=1.2pt, font=\tiny, text=black!60] at (38.50,0.00) {2};
+\filldraw[fill=ft1, draw=black!80, line width=0.5pt] (77.00,0.00) rectangle (118.50,31.50);
+\node[align=center, inner sep=0pt] at (97.75,15.75) {\footnotesize 30$\times$40\\[-1pt]\tiny 41.5$\times$31.5};
+\node[anchor=north west, inner sep=1.2pt, font=\tiny, text=black!60] at (77.00,0.00) {3};
+\filldraw[fill=ft1, draw=black!80, line width=0.5pt] (125.50,0.00) rectangle (157.00,41.50);
+\node[align=center, inner sep=0pt] at (141.25,20.75) {\footnotesize 30$\times$40\\[-1pt]\tiny 31.5$\times$41.5};
+\node[anchor=north west, inner sep=1.2pt, font=\tiny, text=black!60] at (125.50,0.00) {4};
+\filldraw[fill=ft0, draw=black!80, line width=0.5pt] (43.00,29.50) rectangle (65.50,61.00);
+\node[align=center, inner sep=0pt] at (54.25,45.25) {\footnotesize 21$\times$30\\[-1pt]\tiny 22.5$\times$31.5};
+\node[anchor=north west, inner sep=1.2pt, font=\tiny, text=black!60] at (43.00,29.50) {5};
+\filldraw[fill=ft0, draw=black!80, line width=0.5pt] (0.00,34.00) rectangle (31.50,56.50);
+\node[align=center, inner sep=0pt] at (15.75,45.25) {\footnotesize 21$\times$30\\[-1pt]\tiny 31.5$\times$22.5};
+\node[anchor=north west, inner sep=1.2pt, font=\tiny, text=black!60] at (0.00,34.00) {6};
+\filldraw[fill=ft3, draw=black!80, line width=0.5pt] (77.00,39.00) rectangle (118.50,90.50);
+\node[align=center, inner sep=0pt] at (97.75,64.75) {\footnotesize 40$\times$50\\[-1pt]\tiny 41.5$\times$51.5};
+\node[anchor=north west, inner sep=1.2pt, font=\tiny, text=black!60] at (77.00,39.00) {7};
+\filldraw[fill=ft1, draw=black!80, line width=0.5pt] (125.50,49.00) rectangle (157.00,90.50);
+\node[align=center, inner sep=0pt] at (141.25,69.75) {\footnotesize 30$\times$40\\[-1pt]\tiny 31.5$\times$41.5};
+\node[anchor=north west, inner sep=1.2pt, font=\tiny, text=black!60] at (125.50,49.00) {8};
+\filldraw[fill=ft0, draw=black!80, line width=0.5pt] (0.00,68.00) rectangle (31.50,90.50);
+\node[align=center, inner sep=0pt] at (15.75,79.25) {\footnotesize 21$\times$30\\[-1pt]\tiny 31.5$\times$22.5};
+\node[anchor=north west, inner sep=1.2pt, font=\tiny, text=black!60] at (0.00,68.00) {9};
+\filldraw[fill=ft0, draw=black!80, line width=0.5pt] (38.50,68.00) rectangle (70.00,90.50);
+\node[align=center, inner sep=0pt] at (54.25,79.25) {\footnotesize 21$\times$30\\[-1pt]\tiny 31.5$\times$22.5};
+\node[anchor=north west, inner sep=1.2pt, font=\tiny, text=black!60] at (38.50,68.00) {10};
+\node[font=\tiny, text=red, fill=white, inner sep=0.3pt] at (15.75,28.25) {11.5};
+\node[font=\tiny, text=red, fill=white, inner sep=0.3pt] at (97.75,35.25) {7.5};
+\node[font=\tiny, text=red, fill=white, inner sep=0.3pt] at (141.25,45.25) {7.5};
+\node[font=\tiny, text=red, fill=white, inner sep=0.3pt, rotate=90] at (71.25,50.00) {11.5};
+\node[font=\tiny, text=red, fill=white, inner sep=0.3pt, rotate=90] at (37.25,45.25) {11.5};
+\node[font=\tiny, text=red, fill=white, inner sep=0.3pt] at (15.75,62.25) {11.5};
+\draw[Bar-Bar, gray] (0,96.50) -- (157.00,96.50) node[midway, below=1pt, font=\small, text=black] {157.0 cm};
+\draw[Bar-Bar, gray] (163.00,0) -- (163.00,90.50) node[midway, right=1pt, font=\small, text=black, rotate=-90, anchor=north] {90.5 cm};
+\end{tikzpicture}\\[4pt]
+{\scriptsize Scale 1:10 (1 mm = 1 cm). Red numbers mark gaps that deviate from the nominal gap by more than 0.25 cm. Small grey numbers index the coordinate table.}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.25\textwidth}\vspace{0pt}
+\small
+\begin{tabular}{@{}l l@{}}
+\toprule
+Outer size & 157.0 $\times$ 90.5 cm \\
+Nominal gap & 7 cm \\
+Actual gaps & 7.0 -- 11.5 cm \\
+Max.\ deviation & 4.5 cm \\
+Mean deviation & 1.36 cm \\
+Border notches & left 23 cm \\
+Corners filled & 4 / 4 \\
+Frames used & 10 of 12 \\
+Large frames & {\scriptsize 1} \\
+Entropy & 0.61 \\
+\quad {\scriptsize mix / variety} & {\scriptsize 0.70 / 0.70} \\
+\quad {\scriptsize stagger / lines} & {\scriptsize 0.55 / 0.50 (3 through)} \\
+\bottomrule
+\end{tabular}
+
+\vspace{8pt}
+\scriptsize
+\begin{tabular}{@{}c l l r r@{}}
+\toprule
+ & format & outer w $\times$ h & used & have \\
+\midrule
+\tikz[baseline=-0.6ex]\fill[ft0,draw=black!60] (0,0) rectangle (1.2ex,1.2ex); & 21$\times$30 L & 31.5$\times$22.5 & 5 & 5 \\
+\tikz[baseline=-0.6ex]\fill[ft0,draw=black!60] (0,0) rectangle (1.2ex,1.2ex); & 21$\times$30 P & 22.5$\times$31.5 & 1 & 1 \\
+\tikz[baseline=-0.6ex]\fill[ft1,draw=black!60] (0,0) rectangle (1.2ex,1.2ex); & 30$\times$40 L & 41.5$\times$31.5 & 1 & 1 \\
+\tikz[baseline=-0.6ex]\fill[ft1,draw=black!60] (0,0) rectangle (1.2ex,1.2ex); & 30$\times$40 P & 31.5$\times$41.5 & 2 & 2 \\
+\tikz[baseline=-0.6ex]\fill[ft3,draw=black!60] (0,0) rectangle (1.2ex,1.2ex); & 40$\times$50 L & 51.5$\times$41.5 & 0 & 2 \\
+\tikz[baseline=-0.6ex]\fill[ft3,draw=black!60] (0,0) rectangle (1.2ex,1.2ex); & 40$\times$50 P & 41.5$\times$51.5 & 1 & 1 \\
+\bottomrule
+\end{tabular}
+
+\vspace{8pt}
+{\bfseries Positions} (top-left corner, cm)\\[2pt]
+\tiny
+\begin{tabular}{@{}r l r r@{}}
+\toprule
+\# & frame w $\times$ h & x & y \\
+\midrule
+1 & 31.5 $\times$ 22.5 & 0.0 & 0.0 \\
+2 & 31.5 $\times$ 22.5 & 38.5 & 0.0 \\
+3 & 41.5 $\times$ 31.5 & 77.0 & 0.0 \\
+4 & 31.5 $\times$ 41.5 & 125.5 & 0.0 \\
+5 & 22.5 $\times$ 31.5 & 43.0 & 29.5 \\
+6 & 31.5 $\times$ 22.5 & 0.0 & 34.0 \\
+7 & 41.5 $\times$ 51.5 & 77.0 & 39.0 \\
+8 & 31.5 $\times$ 41.5 & 125.5 & 49.0 \\
+9 & 31.5 $\times$ 22.5 & 0.0 & 68.0 \\
+10 & 31.5 $\times$ 22.5 & 38.5 & 68.0 \\
+\bottomrule
+\end{tabular}
+\end{minipage}
+\clearpage
+
+\begin{minipage}[t]{0.74\textwidth}\vspace{0pt}
+{\LARGE\bfseries Layout 3}\hspace{1.5em}{\large 146.0 $\times$ 101.5 cm \quad gap 3 cm \quad 10 frames}\\[8pt]
+\begin{tikzpicture}[x=1mm, y=-1mm]
+\draw[gray!70, dashed, line width=0.4pt] (0,0) rectangle (146.00,101.50);
+\filldraw[fill=ft1, draw=black!80, line width=0.5pt] (0.00,0.00) rectangle (41.50,31.50);
+\node[align=center, inner sep=0pt] at (20.75,15.75) {\footnotesize 30$\times$40\\[-1pt]\tiny 41.5$\times$31.5};
+\node[anchor=north west, inner sep=1.2pt, font=\tiny, text=black!60] at (0.00,0.00) {1};
+\filldraw[fill=ft0, draw=black!80, line width=0.5pt] (44.50,0.00) rectangle (67.00,31.50);
+\node[align=center, inner sep=0pt] at (55.75,15.75) {\footnotesize 21$\times$30\\[-1pt]\tiny 22.5$\times$31.5};
+\node[anchor=north west, inner sep=1.2pt, font=\tiny, text=black!60] at (44.50,0.00) {2};
+\filldraw[fill=ft3, draw=black!80, line width=0.5pt] (70.00,0.00) rectangle (111.50,51.50);
+\node[align=center, inner sep=0pt] at (90.75,25.75) {\footnotesize 40$\times$50\\[-1pt]\tiny 41.5$\times$51.5};
+\node[anchor=north west, inner sep=1.2pt, font=\tiny, text=black!60] at (70.00,0.00) {3};
+\filldraw[fill=ft0, draw=black!80, line width=0.5pt] (114.50,0.00) rectangle (146.00,22.50);
+\node[align=center, inner sep=0pt] at (130.25,11.25) {\footnotesize 21$\times$30\\[-1pt]\tiny 31.5$\times$22.5};
+\node[anchor=north west, inner sep=1.2pt, font=\tiny, text=black!60] at (114.50,0.00) {4};
+\filldraw[fill=ft1, draw=black!80, line width=0.5pt] (114.50,30.00) rectangle (146.00,71.50);
+\node[align=center, inner sep=0pt] at (130.25,50.75) {\footnotesize 30$\times$40\\[-1pt]\tiny 31.5$\times$41.5};
+\node[anchor=north west, inner sep=1.2pt, font=\tiny, text=black!60] at (114.50,30.00) {5};
+\filldraw[fill=ft0, draw=black!80, line width=0.5pt] (0.00,34.50) rectangle (31.50,57.00);
+\node[align=center, inner sep=0pt] at (15.75,45.75) {\footnotesize 21$\times$30\\[-1pt]\tiny 31.5$\times$22.5};
+\node[anchor=north west, inner sep=1.2pt, font=\tiny, text=black!60] at (0.00,34.50) {6};
+\filldraw[fill=ft0, draw=black!80, line width=0.5pt] (35.50,34.50) rectangle (67.00,57.00);
+\node[align=center, inner sep=0pt] at (51.25,45.75) {\footnotesize 21$\times$30\\[-1pt]\tiny 31.5$\times$22.5};
+\node[anchor=north west, inner sep=1.2pt, font=\tiny, text=black!60] at (35.50,34.50) {7};
+\filldraw[fill=ft3, draw=black!80, line width=0.5pt] (0.00,60.00) rectangle (51.50,101.50);
+\node[align=center, inner sep=0pt] at (25.75,80.75) {\footnotesize 40$\times$50\\[-1pt]\tiny 51.5$\times$41.5};
+\node[anchor=north west, inner sep=1.2pt, font=\tiny, text=black!60] at (0.00,60.00) {8};
+\filldraw[fill=ft3, draw=black!80, line width=0.5pt] (60.00,60.00) rectangle (111.50,101.50);
+\node[align=center, inner sep=0pt] at (85.75,80.75) {\footnotesize 40$\times$50\\[-1pt]\tiny 51.5$\times$41.5};
+\node[anchor=north west, inner sep=1.2pt, font=\tiny, text=black!60] at (60.00,60.00) {9};
+\filldraw[fill=ft0, draw=black!80, line width=0.5pt] (114.50,79.00) rectangle (146.00,101.50);
+\node[align=center, inner sep=0pt] at (130.25,90.25) {\footnotesize 21$\times$30\\[-1pt]\tiny 31.5$\times$22.5};
+\node[anchor=north west, inner sep=1.2pt, font=\tiny, text=black!60] at (114.50,79.00) {10};
+\node[font=\tiny, text=red, fill=white, inner sep=0.3pt] at (90.75,55.75) {8.5};
+\node[font=\tiny, text=red, fill=white, inner sep=0.3pt] at (130.25,26.25) {7.5};
+\node[font=\tiny, text=red, fill=white, inner sep=0.3pt] at (130.25,75.25) {7.5};
+\node[font=\tiny, text=red, fill=white, inner sep=0.3pt, rotate=90] at (33.50,45.75) {4.0};
+\node[font=\tiny, text=red, fill=white, inner sep=0.3pt, rotate=90] at (55.75,80.75) {8.5};
+\draw[Bar-Bar, gray] (0,107.50) -- (146.00,107.50) node[midway, below=1pt, font=\small, text=black] {146.0 cm};
+\draw[Bar-Bar, gray] (152.00,0) -- (152.00,101.50) node[midway, right=1pt, font=\small, text=black, rotate=-90, anchor=north] {101.5 cm};
+\end{tikzpicture}\\[4pt]
+{\scriptsize Scale 1:10 (1 mm = 1 cm). Red numbers mark gaps that deviate from the nominal gap by more than 0.25 cm. Small grey numbers index the coordinate table.}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.25\textwidth}\vspace{0pt}
+\small
+\begin{tabular}{@{}l l@{}}
+\toprule
+Outer size & 146.0 $\times$ 101.5 cm \\
+Nominal gap & 3 cm \\
+Actual gaps & 3.0 -- 8.5 cm \\
+Max.\ deviation & 5.5 cm \\
+Mean deviation & 1.17 cm \\
+Border notches & bottom 8 cm, right 15 cm \\
+Corners filled & 4 / 4 \\
+Frames used & 10 of 12 \\
+Large frames & {\scriptsize 3, not touching, min.\ dist.\ 55 cm} \\
+Entropy & 0.83 \\
+\quad {\scriptsize mix / variety} & {\scriptsize 0.83 / 0.93} \\
+\quad {\scriptsize stagger / lines} & {\scriptsize 0.57 / 1.00 (1 through)} \\
+\bottomrule
+\end{tabular}
+
+\vspace{8pt}
+\scriptsize
+\begin{tabular}{@{}c l l r r@{}}
+\toprule
+ & format & outer w $\times$ h & used & have \\
+\midrule
+\tikz[baseline=-0.6ex]\fill[ft0,draw=black!60] (0,0) rectangle (1.2ex,1.2ex); & 21$\times$30 L & 31.5$\times$22.5 & 4 & 5 \\
+\tikz[baseline=-0.6ex]\fill[ft0,draw=black!60] (0,0) rectangle (1.2ex,1.2ex); & 21$\times$30 P & 22.5$\times$31.5 & 1 & 1 \\
+\tikz[baseline=-0.6ex]\fill[ft1,draw=black!60] (0,0) rectangle (1.2ex,1.2ex); & 30$\times$40 L & 41.5$\times$31.5 & 1 & 1 \\
+\tikz[baseline=-0.6ex]\fill[ft1,draw=black!60] (0,0) rectangle (1.2ex,1.2ex); & 30$\times$40 P & 31.5$\times$41.5 & 1 & 2 \\
+\tikz[baseline=-0.6ex]\fill[ft3,draw=black!60] (0,0) rectangle (1.2ex,1.2ex); & 40$\times$50 L & 51.5$\times$41.5 & 2 & 2 \\
+\tikz[baseline=-0.6ex]\fill[ft3,draw=black!60] (0,0) rectangle (1.2ex,1.2ex); & 40$\times$50 P & 41.5$\times$51.5 & 1 & 1 \\
+\bottomrule
+\end{tabular}
+
+\vspace{8pt}
+{\bfseries Positions} (top-left corner, cm)\\[2pt]
+\tiny
+\begin{tabular}{@{}r l r r@{}}
+\toprule
+\# & frame w $\times$ h & x & y \\
+\midrule
+1 & 41.5 $\times$ 31.5 & 0.0 & 0.0 \\
+2 & 22.5 $\times$ 31.5 & 44.5 & 0.0 \\
+3 & 41.5 $\times$ 51.5 & 70.0 & 0.0 \\
+4 & 31.5 $\times$ 22.5 & 114.5 & 0.0 \\
+5 & 31.5 $\times$ 41.5 & 114.5 & 30.0 \\
+6 & 31.5 $\times$ 22.5 & 0.0 & 34.5 \\
+7 & 31.5 $\times$ 22.5 & 35.5 & 34.5 \\
+8 & 51.5 $\times$ 41.5 & 0.0 & 60.0 \\
+9 & 51.5 $\times$ 41.5 & 60.0 & 60.0 \\
+10 & 31.5 $\times$ 22.5 & 114.5 & 79.0 \\
+\bottomrule
+\end{tabular}
+\end{minipage}
+\clearpage
+
+\begin{minipage}[t]{0.74\textwidth}\vspace{0pt}
+{\LARGE\bfseries Layout 4}\hspace{1.5em}{\large 157.0 $\times$ 90.5 cm \quad gap 7 cm \quad 10 frames}\\[8pt]
+\begin{tikzpicture}[x=1mm, y=-1mm]
+\draw[gray!70, dashed, line width=0.4pt] (0,0) rectangle (157.00,90.50);
+\filldraw[fill=ft1, draw=black!80, line width=0.5pt] (0.00,0.00) rectangle (31.50,41.50);
+\node[align=center, inner sep=0pt] at (15.75,20.75) {\footnotesize 30$\times$40\\[-1pt]\tiny 31.5$\times$41.5};
+\node[anchor=north west, inner sep=1.2pt, font=\tiny, text=black!60] at (0.00,0.00) {1};
+\filldraw[fill=ft1, draw=black!80, line width=0.5pt] (38.50,0.00) rectangle (80.00,31.50);
+\node[align=center, inner sep=0pt] at (59.25,15.75) {\footnotesize 30$\times$40\\[-1pt]\tiny 41.5$\times$31.5};
+\node[anchor=north west, inner sep=1.2pt, font=\tiny, text=black!60] at (38.50,0.00) {2};
+\filldraw[fill=ft0, draw=black!80, line width=0.5pt] (87.00,0.00) rectangle (118.50,22.50);
+\node[align=center, inner sep=0pt] at (102.75,11.25) {\footnotesize 21$\times$30\\[-1pt]\tiny 31.5$\times$22.5};
+\node[anchor=north west, inner sep=1.2pt, font=\tiny, text=black!60] at (87.00,0.00) {3};
+\filldraw[fill=ft0, draw=black!80, line width=0.5pt] (125.50,0.00) rectangle (157.00,22.50);
+\node[align=center, inner sep=0pt] at (141.25,11.25) {\footnotesize 21$\times$30\\[-1pt]\tiny 31.5$\times$22.5};
+\node[anchor=north west, inner sep=1.2pt, font=\tiny, text=black!60] at (125.50,0.00) {4};
+\filldraw[fill=ft0, draw=black!80, line width=0.5pt] (134.50,29.50) rectangle (157.00,61.00);
+\node[align=center, inner sep=0pt] at (145.75,45.25) {\footnotesize 21$\times$30\\[-1pt]\tiny 22.5$\times$31.5};
+\node[anchor=north west, inner sep=1.2pt, font=\tiny, text=black!60] at (134.50,29.50) {5};
+\filldraw[fill=ft0, draw=black!80, line width=0.5pt] (87.00,38.50) rectangle (118.50,61.00);
+\node[align=center, inner sep=0pt] at (102.75,49.75) {\footnotesize 21$\times$30\\[-1pt]\tiny 31.5$\times$22.5};
+\node[anchor=north west, inner sep=1.2pt, font=\tiny, text=black!60] at (87.00,38.50) {6};
+\filldraw[fill=ft3, draw=black!80, line width=0.5pt] (38.50,39.00) rectangle (80.00,90.50);
+\node[align=center, inner sep=0pt] at (59.25,64.75) {\footnotesize 40$\times$50\\[-1pt]\tiny 41.5$\times$51.5};
+\node[anchor=north west, inner sep=1.2pt, font=\tiny, text=black!60] at (38.50,39.00) {7};
+\filldraw[fill=ft1, draw=black!80, line width=0.5pt] (0.00,49.00) rectangle (31.50,90.50);
+\node[align=center, inner sep=0pt] at (15.75,69.75) {\footnotesize 30$\times$40\\[-1pt]\tiny 31.5$\times$41.5};
+\node[anchor=north west, inner sep=1.2pt, font=\tiny, text=black!60] at (0.00,49.00) {8};
+\filldraw[fill=ft0, draw=black!80, line width=0.5pt] (87.00,68.00) rectangle (118.50,90.50);
+\node[align=center, inner sep=0pt] at (102.75,79.25) {\footnotesize 21$\times$30\\[-1pt]\tiny 31.5$\times$22.5};
+\node[anchor=north west, inner sep=1.2pt, font=\tiny, text=black!60] at (87.00,68.00) {9};
+\filldraw[fill=ft0, draw=black!80, line width=0.5pt] (125.50,68.00) rectangle (157.00,90.50);
+\node[align=center, inner sep=0pt] at (141.25,79.25) {\footnotesize 21$\times$30\\[-1pt]\tiny 31.5$\times$22.5};
+\node[anchor=north west, inner sep=1.2pt, font=\tiny, text=black!60] at (125.50,68.00) {10};
+\node[font=\tiny, text=red, fill=white, inner sep=0.3pt] at (15.75,45.25) {7.5};
+\node[font=\tiny, text=red, fill=white, inner sep=0.3pt] at (59.25,35.25) {7.5};
+\node[font=\tiny, text=red, fill=white, inner sep=0.3pt] at (102.75,30.50) {16.0};
+\node[font=\tiny, text=red, fill=white, inner sep=0.3pt, rotate=90] at (126.50,49.75) {16.0};
+\draw[Bar-Bar, gray] (0,96.50) -- (157.00,96.50) node[midway, below=1pt, font=\small, text=black] {157.0 cm};
+\draw[Bar-Bar, gray] (163.00,0) -- (163.00,90.50) node[midway, right=1pt, font=\small, text=black, rotate=-90, anchor=north] {90.5 cm};
+\end{tikzpicture}\\[4pt]
+{\scriptsize Scale 1:10 (1 mm = 1 cm). Red numbers mark gaps that deviate from the nominal gap by more than 0.25 cm. Small grey numbers index the coordinate table.}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.25\textwidth}\vspace{0pt}
+\small
+\begin{tabular}{@{}l l@{}}
+\toprule
+Outer size & 157.0 $\times$ 90.5 cm \\
+Nominal gap & 7 cm \\
+Actual gaps & 7.0 -- 16.0 cm \\
+Max.\ deviation & 9.0 cm \\
+Mean deviation & 1.36 cm \\
+Border notches & none \\
+Corners filled & 4 / 4 \\
+Frames used & 10 of 12 \\
+Large frames & {\scriptsize 1} \\
+Entropy & 0.59 \\
+\quad {\scriptsize mix / variety} & {\scriptsize 0.70 / 0.67} \\
+\quad {\scriptsize stagger / lines} & {\scriptsize 0.50 / 0.50 (3 through)} \\
+\bottomrule
+\end{tabular}
+
+\vspace{8pt}
+\scriptsize
+\begin{tabular}{@{}c l l r r@{}}
+\toprule
+ & format & outer w $\times$ h & used & have \\
+\midrule
+\tikz[baseline=-0.6ex]\fill[ft0,draw=black!60] (0,0) rectangle (1.2ex,1.2ex); & 21$\times$30 L & 31.5$\times$22.5 & 5 & 5 \\
+\tikz[baseline=-0.6ex]\fill[ft0,draw=black!60] (0,0) rectangle (1.2ex,1.2ex); & 21$\times$30 P & 22.5$\times$31.5 & 1 & 1 \\
+\tikz[baseline=-0.6ex]\fill[ft1,draw=black!60] (0,0) rectangle (1.2ex,1.2ex); & 30$\times$40 L & 41.5$\times$31.5 & 1 & 1 \\
+\tikz[baseline=-0.6ex]\fill[ft1,draw=black!60] (0,0) rectangle (1.2ex,1.2ex); & 30$\times$40 P & 31.5$\times$41.5 & 2 & 2 \\
+\tikz[baseline=-0.6ex]\fill[ft3,draw=black!60] (0,0) rectangle (1.2ex,1.2ex); & 40$\times$50 L & 51.5$\times$41.5 & 0 & 2 \\
+\tikz[baseline=-0.6ex]\fill[ft3,draw=black!60] (0,0) rectangle (1.2ex,1.2ex); & 40$\times$50 P & 41.5$\times$51.5 & 1 & 1 \\
+\bottomrule
+\end{tabular}
+
+\vspace{8pt}
+{\bfseries Positions} (top-left corner, cm)\\[2pt]
+\tiny
+\begin{tabular}{@{}r l r r@{}}
+\toprule
+\# & frame w $\times$ h & x & y \\
+\midrule
+1 & 31.5 $\times$ 41.5 & 0.0 & 0.0 \\
+2 & 41.5 $\times$ 31.5 & 38.5 & 0.0 \\
+3 & 31.5 $\times$ 22.5 & 87.0 & 0.0 \\
+4 & 31.5 $\times$ 22.5 & 125.5 & 0.0 \\
+5 & 22.5 $\times$ 31.5 & 134.5 & 29.5 \\
+6 & 31.5 $\times$ 22.5 & 87.0 & 38.5 \\
+7 & 41.5 $\times$ 51.5 & 38.5 & 39.0 \\
+8 & 31.5 $\times$ 41.5 & 0.0 & 49.0 \\
+9 & 31.5 $\times$ 22.5 & 87.0 & 68.0 \\
+10 & 31.5 $\times$ 22.5 & 125.5 & 68.0 \\
+\bottomrule
+\end{tabular}
+\end{minipage}
+\clearpage
+
+\end{document}

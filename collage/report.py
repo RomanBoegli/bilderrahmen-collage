@@ -166,7 +166,7 @@ def _link(name: str, lid: int, text: str | None = None) -> str:
 
 
 def _title_page(paradigms: list[Paradigm], frames: list[Frame], types: list[FrameType], title: str,
-                n_combined: int) -> str:
+                n_combined: int, when: date | None = None) -> str:
     base = paradigms[0]
     a = base.args
     colors = _colors(types)
@@ -179,7 +179,7 @@ def _title_page(paradigms: list[Paradigm], frames: list[Frame], types: list[Fram
 \begin{{center}}
 {{\Huge\bfseries {tex_text(title)}}}\\[10pt]
 {{\LARGE {len(paradigms)} search paradigms, {n_layouts} layouts}}\\[8pt]
-{{\large {date.today():%d %B %Y}}}
+{{\large {(when or date.today()):%d %B %Y}}}
 \end{{center}}
 \vspace{{14mm}}
 \begin{{minipage}}[t]{{0.58\textwidth}}\vspace{{0pt}}
@@ -419,10 +419,10 @@ def _paradigm_section(P: Paradigm, base: Paradigm, frames: list[Frame], types: l
 
 
 def write_report_tex(path: Path, paradigms: list[Paradigm], frames: list[Frame], types: list[FrameType],
-                     top: int, annotate_threshold: float, title: str) -> None:
+                     top: int, annotate_threshold: float, title: str, when: date | None = None) -> None:
     base = paradigms[0]
     rows, n_total = combined_ranking(paradigms, frames, top, base.params)
-    parts = [_preamble(types, report=True), _title_page(paradigms, frames, types, title, n_total),
+    parts = [_preamble(types, report=True, header=title), _title_page(paradigms, frames, types, title, n_total, when),
              _paradigm_overview(paradigms, frames, types), _combined_section(rows, n_total, paradigms)]
     cps = [P for P in paradigms if P.params.needs_placement]
     if cps:
@@ -463,7 +463,10 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--layouts", type=int, default=16, help="layouts per paradigm")
     ap.add_argument("--top", type=int, default=20, help="rows in the combined ranking")
     ap.add_argument("--out", default="out/report")
-    ap.add_argument("--title", default="Bilderwand -- layout candidates")
+    ap.add_argument("--name", default="Bilderwand-existing-frames",
+                    help="file name (without extension) of the .tex/.pdf/.json in --out")
+    ap.add_argument("--title", default="Bilderwand (existing frames) -- layout candidates")
+    ap.add_argument("--date", default=None, help="date on the title page, YYYY-MM-DD (default: today)")
     ap.add_argument("--annotate-threshold", type=float, default=0.25)
     ap.add_argument("--no-compile", action="store_true", help="write .tex but do not run latexmk")
     args = ap.parse_args(argv)
@@ -489,15 +492,16 @@ def main(argv: list[str] | None = None) -> int:
 
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
-    tex = out / "report.tex"
-    write_report_tex(tex, paradigms, frames, types, args.top, args.annotate_threshold, args.title)
-    write_report_json(out / "report.json", paradigms, frames, types, args.top)
-    print(f"wrote {out / 'report.json'} and {tex}", file=sys.stderr)
+    tex = out / f"{args.name}.tex"
+    when = date.fromisoformat(args.date) if args.date else None
+    write_report_tex(tex, paradigms, frames, types, args.top, args.annotate_threshold, args.title, when)
+    write_report_json(out / f"{args.name}.json", paradigms, frames, types, args.top)
+    print(f"wrote {out / (args.name + '.json')} and {tex}", file=sys.stderr)
     pdf = None if args.no_compile else compile_pdf(tex)
     if pdf:
         print(f"wrote {pdf}", file=sys.stderr)
     else:
-        print(f"PDF not compiled; run: cd {out} && latexmk -pdf report.tex", file=sys.stderr)
+        print(f"PDF not compiled; run: cd {out} && latexmk -pdf {tex.name}", file=sys.stderr)
     return 0
 
 

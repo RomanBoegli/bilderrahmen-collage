@@ -25,6 +25,7 @@ class Layout:
     rects: list[Rect]
     metrics: Metrics
     cost: float
+    reprints: int = 0  # photos that would have to be reprinted for this layout
 
 
 def _esc(s: str) -> str:
@@ -44,7 +45,7 @@ def _colors(types: list[FrameType]) -> dict[str, str]:
     return {k: f"ft{i}" for i, k in enumerate(keys)}
 
 
-def _preamble(types: list[FrameType], report: bool = False) -> str:
+def _preamble(types: list[FrameType], report: bool = False, header: str = "Bilderwand -- layout candidates") -> str:
     colors = _colors(types)
     defs = "\n".join(
         f"\\definecolor{{{name}}}{{HTML}}{{{PALETTE[i % len(PALETTE)]}}}" for i, name in enumerate(colors.values())
@@ -59,9 +60,9 @@ def _preamble(types: list[FrameType], report: bool = False) -> str:
 \pagestyle{fancy}
 \fancyhf{}
 \renewcommand{\headrulewidth}{0.3pt}
-\fancyhead[L]{\small Bilderwand -- layout candidates}
+\fancyhead[L]{\small HEADER}
 \fancyhead[R]{\small\nouppercase{\leftmark}}
-\fancyfoot[C]{\small\thepage}"""
+\fancyfoot[C]{\small\thepage}""".replace("HEADER", header)
     else:
         geometry = "margin=10mm"
         extra = r"\pagestyle{empty}"
@@ -82,8 +83,32 @@ def _preamble(types: list[FrameType], report: bool = False) -> str:
 """
 
 
+def _photo_inventory_table(types: list[FrameType], used: dict[int, int], colors: dict[str, str],
+                           show_used: bool = True) -> str:
+    """Inventory of a photo-format inventory (TOML): format, outer size as hung, used, photos (+ reprints)."""
+    rows = []
+    for t in types:
+        if t.count == 0:
+            continue
+        swatch = rf"\tikz[baseline=-0.6ex]\fill[{colors[t.size_key]},draw=black!60] (0,0) rectangle (1.2ex,1.2ex);"
+        have = f"{t.existing}" + (f" + {t.reprints}" if t.reprints else "")
+        u = f"{used.get(t.idx, 0)} & " if show_used else ""
+        rows.append(f"{swatch} & {_esc(t.photo)} {t.orientation or 'S'} & {_esc(t.outer)} & {u}{have} \\\\")
+    head = " & used & have" if show_used else " & photos"
+    cols = "c l l r r" if show_used else "c l l r"
+    return rf"""\begin{{tabular}}{{@{{}}{cols}@{{}}}}
+\toprule
+ & format & outer w $\times$ h{head} \\
+\midrule
+{chr(10).join(rows)}
+\bottomrule
+\end{{tabular}}"""
+
+
 def _inventory_table(types: list[FrameType], used: dict[int, int], colors: dict[str, str],
                      show_used: bool = True) -> str:
+    if any(t.photo for t in types):
+        return _photo_inventory_table(types, used, colors, show_used)
     rows = []
     for t in types:
         swatch = rf"\tikz[baseline=-0.6ex]\fill[{colors[t.size_key]},draw=black!60] (0,0) rectangle (1.2ex,1.2ex);"
@@ -163,9 +188,9 @@ def _tikz_body(L: Layout, frames: list[Frame], types: list[FrameType], annotate_
         if not detail:
             continue
         cx, cy = (r.x + r.x2) / 2, (r.y + r.y2) / 2
-        tik.append(
-            rf"\node[align=center, inner sep=0pt] at ({cx:.2f},{cy:.2f}) {{\scriptsize {_esc(t.outer)}}};"
-        )
+        text = (rf"\footnotesize {_esc(t.photo)}\\[-1pt]\tiny {_esc(t.outer)}" if t.photo
+                else rf"\scriptsize {_esc(t.outer)}")
+        tik.append(rf"\node[align=center, inner sep=0pt] at ({cx:.2f},{cy:.2f}) {{{text}}};")
         tik.append(rf"\node[anchor=north west, inner sep=1.2pt, font=\tiny, text=black!60] at ({r.x:.2f},{r.y:.2f}) {{{i}}};")
     if not detail:
         return "\n".join(tik)
@@ -197,13 +222,14 @@ def toc_entry(L: Layout) -> str:
 
 
 def _layout_page(L: Layout, frames: list[Frame], types: list[FrameType], annotate_threshold: float,
-                 toc: str | None = None, label: str | None = None) -> str:
+                 toc: str | None = None, label: str | None = None, heading: str | None = None,
+                 extra: str = "", toc_level: str = "subsection") -> str:
     colors = _colors(types)
     m = L.metrics
     body = _tikz_body(L, frames, types, annotate_threshold)
     head = ""
     if toc is not None:
-        head = rf"\phantomsection\addcontentsline{{toc}}{{subsection}}{{{toc}}}" + "\n"
+        head = rf"\phantomsection\addcontentsline{{toc}}{{{toc_level}}}{{{toc}}}" + "\n"
     if label is not None:
         head += rf"\label{{{label}}}" + "\n"
 
@@ -224,7 +250,7 @@ def _layout_page(L: Layout, frames: list[Frame], types: list[FrameType], annotat
     else:
         large = str(x.n_large)
     return rf"""{head}\begin{{minipage}}[t]{{0.74\textwidth}}\vspace{{0pt}}
-{{\LARGE\bfseries Layout {L.id}}}\hspace{{1.5em}}{{\large {L.W:.1f} $\times$ {L.H:.1f} cm \quad gap {fmt(L.g)} cm \quad {len(L.rects)} frames}}\\[8pt]
+{{\LARGE\bfseries {heading or f"Layout {L.id}"}}}\hspace{{1.5em}}{{\large {L.W:.1f} $\times$ {L.H:.1f} cm \quad gap {fmt(L.g)} cm \quad {len(L.rects)} frames}}\\[8pt]
 \begin{{tikzpicture}}[x=1mm, y=-1mm]
 {body}
 \end{{tikzpicture}}\\[4pt]
@@ -248,7 +274,7 @@ Entropy & {x.entropy:.2f} \\
 \quad {{\scriptsize stagger / lines}} & {{\scriptsize {x.stagger:.2f} / {x.lines:.2f} ({x.through_lines} through)}} \\
 \bottomrule
 \end{{tabular}}
-
+{extra}
 \vspace{{8pt}}
 \scriptsize
 {_inventory_table(types, used, colors)}

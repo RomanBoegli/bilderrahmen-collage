@@ -32,6 +32,7 @@ class SearchConfig:
     g_fixed: float | None = None
     g_mode: str = "free"  # "free": g is an annealing variable; "per-run": each run keeps one g from the grid
     min_frames: int = 10
+    max_frames: int | None = None  # None: no upper limit (all frames may be used)
     t_start: float | None = None  # None: calibrated so that a median uphill move is accepted with p=0.5
     t_end: float = 0.05
     fit_temp: float = 1.0  # softness (cm) of the fit-aware frame choice
@@ -101,10 +102,17 @@ def detach(t: Tree, path: tuple) -> Tree:
 # --------------------------------------------------------------------------- init / moves
 
 
-def greedy_init(frames: list[Frame], g: float, p: Params, rng: random.Random, min_frames: int) -> Tree:
-    """Fill rows up to the target width and stack them up to the target height."""
+def greedy_init(frames: list[Frame], g: float, p: Params, rng: random.Random, min_frames: int,
+                max_frames: int | None = None) -> Tree:
+    """Fill rows up to the target width and stack them up to the target height.
+
+    With ``max_frames`` only that many (randomly chosen) frames are used, and at least
+    ``min_frames`` are used even if the stack grows beyond the target height.
+    """
     ids = list(range(len(frames)))
     rng.shuffle(ids)
+    if max_frames is not None:
+        ids = ids[:max_frames]
     rows: list[list[int]] = []
     row: list[int] = []
     wsum = 0.0
@@ -117,11 +125,11 @@ def greedy_init(frames: list[Frame], g: float, p: Params, rng: random.Random, mi
             hsum += max(frames[j].h for j in row) + (g if len(rows) > 1 else 0.0)
             row, wsum = [], 0.0
             add = f.w
-            if hsum >= p.target_h - 25:
+            if hsum >= p.target_h - 25 and sum(map(len, rows)) >= min_frames:
                 break
         row.append(i)
         wsum += add
-    if not rows:
+    if row and (not rows or sum(map(len, rows)) < min_frames):
         rows.append(row)
     return chain([chain(r, "V") for r in rows], "H")
 
@@ -165,6 +173,10 @@ def mutate(t: Tree, g: float, e: Eval, frames: list[Frame], cfg: SearchConfig, r
     used = set(leaves(t))
     unused = [i for i in range(len(frames)) if i not in used]
     nleaves = len(leaf_paths)
+    if cfg.max_frames is not None and nleaves >= cfg.max_frames:
+        unused_ins: list[int] = []  # no frame may be added
+    else:
+        unused_ins = unused
     ft = cfg.fit_temp
 
     def slot_score(path: tuple, vertical: bool):
@@ -215,24 +227,24 @@ def mutate(t: Tree, g: float, e: Eval, frames: list[Frame], cfg: SearchConfig, r
             parent_op = get(t, pa[:-1])[0]
             choice = pick_by_fit(cand, slot_score(pa, parent_op == "V"), rng, ft)
             replace(t, pa, choice)
-    elif r < 0.78 and unused:  # insert an unused frame next to a node, preferring fitting sizes
+    elif r < 0.78 and unused_ins:  # insert an unused frame next to a node, preferring fitting sizes
         q = rng.choice(paths)
         sub = get(t, q)
         eq = get_eval(e, q)
         op = rng.choice("HV")
         score = (lambda i: abs(frames[i].h - eq.h)) if op == "V" else (lambda i: abs(frames[i].w - eq.w))
-        leaf = pick_by_fit(unused, score, rng, ft)
+        leaf = pick_by_fit(unused_ins, score, rng, ft)
         new = [op, sub, leaf] if rng.random() < 0.5 else [op, leaf, sub]
         t = replace(t, q, new)
     elif r < 0.83 and nleaves > cfg.min_frames:  # remove a frame
         t = detach(t, rng.choice(leaf_paths))
     elif inner_paths:  # repair: attack the node with the largest local cost
-        t = repair(t, g, e, frames, cfg, rng, unused)
+        t = repair(t, g, e, frames, cfg, rng, unused, can_add=bool(unused_ins))
     return t, g
 
 
 def repair(t: Tree, g: float, e: Eval, frames: list[Frame], cfg: SearchConfig, rng: random.Random,
-           unused: list[int]) -> Tree:
+           unused: list[int], can_add: bool = True) -> Tree:
     costs = _local_costs(e)
     costs.sort(reverse=True)
     # pick among the worst few nodes
@@ -246,7 +258,7 @@ def repair(t: Tree, g: float, e: Eval, frames: list[Frame], cfg: SearchConfig, r
     short_e = get_eval(e, short_path)
     short_t = get(t, short_path)
     choice = rng.random()
-    if choice < 0.35 and unused:
+    if choice < 0.35 and unused and can_add:
         # extend the smaller child by a frame that fills the slack
         op = "H" if vertical else "V"
         need = s - g
@@ -323,7 +335,7 @@ def anneal(frames: list[Frame], p: Params, cfg: SearchConfig, run: int) -> list[
         g = gs[run % len(gs)]
     else:
         g = rng.choice(gs)
-    t = greedy_init(frames, g, p, rng, cfg.min_frames)
+    t = greedy_init(frames, g, p, rng, cfg.min_frames, cfg.max_frames)
     c, e = total_cost(t, frames, g, p)
     viol = size_violation(e.w, e.h, p)
     best: dict[int, Candidate] = {e.n: Candidate(copy.deepcopy(t), g, c, run)}
@@ -360,7 +372,9 @@ def anneal(frames: list[Frame], p: Params, cfg: SearchConfig, run: int) -> list[
             if b is None or c < b.cost:
                 best[e.n] = Candidate(copy.deepcopy(t), g, c, run)
     out = [best_all] + [b for b in best.values() if b.cost <= best_all.cost + 6.0]
-    return out
+    lo, hi = cfg.min_frames, cfg.max_frames if cfg.max_frames is not None else len(frames)
+    inside = [c for c in out if lo <= len(leaves(c.tree)) <= hi]
+    return inside or out
 
 
 def _worker(args):

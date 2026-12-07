@@ -7,7 +7,7 @@ import sys
 import time
 from pathlib import Path
 
-from .inventory import expand, load_inventory
+from .inventory import expand, load_config, load_inventory
 from .rank import badness, params_from_args, parse_size, select_layouts
 from .render import compile_pdf, write_json, write_tex
 from .search import Candidate, SearchConfig, run_search
@@ -15,7 +15,11 @@ from .search import Candidate, SearchConfig, run_search
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="collage", description="Find collage layouts with uniform gaps and a sharp border.")
-    ap.add_argument("--xlsx", default="Bilderwand.xlsx", help="inventory sheet (Format 'W x H', count)")
+    ap.add_argument("--inventory", "--xlsx", dest="xlsx", default="Bilderwand.xlsx",
+                    help="inventory: Excel sheet (Format 'W x H', count) or TOML config such as "
+                         "Bilderwand-LOMVIKEN.toml (picture formats + outer offset + scenarios)")
+    ap.add_argument("--scenario", default=None,
+                    help="scenario of a TOML inventory, e.g. S2 (default: the first one listed)")
     ap.add_argument("--target", default="180x120", help="target outer size WxH in cm")
     ap.add_argument("--tol", type=float, default=10.0, help="allowed deviation from the target size (cm)")
     ap.add_argument("--gap", type=float, default=None, help="fixed nominal gap (cm); default: free")
@@ -28,7 +32,13 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--gap-mode", choices=["free", "per-run"], default="free",
                     help="free: the gap is an annealing variable; per-run: each run keeps one gap from the grid")
     ap.add_argument("--min-frames", type=int, default=10)
+    ap.add_argument("--max-frames", type=int, default=None, help="use at most this many frames (default: all)")
     ap.add_argument("--frame-bonus", type=float, default=1.5, help="cost bonus per frame used")
+    ap.add_argument("--frame-tiebreak", choices=["more", "none"], default="more",
+                    help="ranking: among layouts with equal rounded score prefer more frames, or ignore the count")
+    ap.add_argument("--reprint-cost", type=float, default=0.0,
+                    help="cost per photo that has to be reprinted (TOML scenarios with reprints); "
+                         "a reprint is then only used where it improves the layout")
     ap.add_argument("--cost-shape", choices=["huber", "linear"], default="huber")
     ap.add_argument("--hard-margin", type=float, default=10.0,
                     help="states further than tol+margin from the target size are rejected")
@@ -59,13 +69,18 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--no-compile", action="store_true", help="write .tex but do not run latexmk")
     args = ap.parse_args(argv)
 
-    types = load_inventory(args.xlsx)
+    types = load_inventory(args.xlsx, args.scenario)
     frames = expand(types)
     tw, th = parse_size(args.target)
-    p = params_from_args(vars(args), n_types=len(types))
+    is_toml = Path(args.xlsx).suffix.lower() == ".toml"
+    if is_toml and args.scenario is None:
+        args.scenario = load_config(args.xlsx).default_scenario
+    n_types = load_config(args.xlsx).n_formats if is_toml else len(types)
+    p = params_from_args(vars(args), n_types=n_types, types=types)
     cfg = SearchConfig(iters=args.iters, runs=args.runs, seed=args.seed, g_min=args.gap_min, g_max=args.gap_max,
                        g_step=args.gap_step, g_fixed=args.gap, g_mode=args.gap_mode, min_frames=args.min_frames,
-                       t_start=args.t_start, t_end=args.t_end, jobs=args.jobs, minutes=args.minutes)
+                       max_frames=args.max_frames, t_start=args.t_start, t_end=args.t_end, jobs=args.jobs,
+                       minutes=args.minutes)
     if args.gap is not None:
         cfg.g_min = cfg.g_max = args.gap
 
@@ -79,7 +94,7 @@ def main(argv: list[str] | None = None) -> int:
         items: list = []
         for path in args.candidates.split(","):
             data = json.loads(Path(path).read_text())
-            fp = params_from_args(data["args"]) if "args" in data else p
+            fp = params_from_args(data["args"], n_types=n_types, types=types) if "args" in data else p
             items += [(Candidate(c["tree"], c["g"], c["cost"], c["run"]), fp) for c in data["candidates"]]
         print(f"loaded {len(items)} candidate states", file=sys.stderr)
     else:
@@ -99,7 +114,8 @@ def main(argv: list[str] | None = None) -> int:
         m = L.metrics
         print(f"{L.id:>2} {L.W:6.1f} x {L.H:5.1f} {L.g:4.1f} {len(L.rects):>3} {m.max_dev:6.2f} {m.mean_dev:7.2f} "
               f"{m.notch_len:6.1f} {m.corners:>5}/4 {badness(L, p):6.2f}  entropy {m.extras.entropy:.2f}"
-              + (f"  large {m.extras.n_large}" if p.needs_placement else ""))
+              + (f"  large {m.extras.n_large}" if p.needs_placement else "")
+              + (f"  reprints {L.reprints}" if p.existing else ""))
 
     params = {"target": f"{tw:g}x{th:g}", "tol": args.tol, "gap_min": cfg.g_min, "gap_max": cfg.g_max,
               "gap_mode": args.gap_mode, "delta": args.delta, "slack_rule": args.slack_rule,
@@ -111,6 +127,14 @@ def main(argv: list[str] | None = None) -> int:
                        "large_apart": args.large_apart, "large_min_dist": args.large_min_dist})
     if args.entropy:
         params["entropy"] = args.entropy
+    if is_toml:
+        params.update({"inventory": args.xlsx, "scenario": args.scenario})
+    if args.max_frames is not None:
+        params["max_frames"] = args.max_frames
+    if args.frame_tiebreak != "more":
+        params["frame_tiebreak"] = args.frame_tiebreak
+    if args.reprint_cost:
+        params["reprint_cost"] = args.reprint_cost
     write_json(out / "layouts.json", layouts, frames, types, params)
     tex = out / "layouts.tex"
     write_tex(tex, layouts, frames, types, params, args.annotate_threshold)

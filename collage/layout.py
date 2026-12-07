@@ -54,6 +54,10 @@ class Params:
     large_min_dist: float = 70.0  # wanted minimum centre distance between large frames (cm)
     w_dist: float = 0.5  # per cm the closest pair of large frames falls short of large_min_dist
     w_entropy: float = 0.0  # weight of (1 - entropy); 0 = off
+    # fewer-frames walls and optional reprints (LOMVIKEN scenarios); defaults keep the original behaviour
+    prefer_more_frames: bool = True  # ranking: among equally good layouts prefer more frames
+    reprint_cost: float = 0.0  # cost per reprinted photo used (a reprint must earn its place)
+    existing: tuple[int, ...] = ()  # photos available without reprint, per frame type (empty: all)
 
     @property
     def needs_placement(self) -> bool:
@@ -203,10 +207,23 @@ def size_violation(w: float, h: float, p: Params) -> float:
     return max(0.0, abs(w - p.target_w) - p.tol) + max(0.0, abs(h - p.target_h) - p.tol)
 
 
+def count_reprints(ids, frames: list[Frame], existing: tuple[int, ...]) -> int:
+    """Photos that would have to be reprinted: per type, the frames used beyond the existing photos."""
+    if not existing:
+        return 0
+    used: dict[int, int] = {}
+    for i in ids:
+        k = frames[i].type
+        used[k] = used.get(k, 0) + 1
+    return sum(max(0, n - existing[k]) for k, n in used.items())
+
+
 def total_cost(t: Tree, frames: list[Frame], g: float, p: Params) -> tuple[float, Eval]:
     e = evaluate(t, frames, g, p)
     dw, dh = abs(e.w - p.target_w), abs(e.h - p.target_h)
     c = e.cost + p.w_size * size_violation(e.w, e.h, p) + p.w_pull * (dw + dh) - p.frame_bonus * e.n
+    if p.reprint_cost and p.existing:
+        c += p.reprint_cost * count_reprints(leaves(t), frames, p.existing)
     if p.needs_placement:
         c += extras_cost(extras(place_from_eval(t, e, frames, g, p), g, p), p)
     return c, e
@@ -529,8 +546,12 @@ def extras_cost(x: Extras, p: Params) -> float:
     return c
 
 
-def signature(rects: list[Rect], frames: list[Frame], W: float, H: float) -> tuple:
-    """Canonical signature of a placement, identical for mirror images."""
+def signature(rects: list[Rect], frames: list[Frame] | None, W: float, H: float) -> tuple:
+    """Canonical signature of a placement, identical for mirror images.
+
+    Frames are identified by their size (w, h), so equal placements from different inventories
+    (e.g. two scenarios) get the same signature. ``frames`` is not needed any more.
+    """
     variants = []
     for fx in (False, True):
         for fy in (False, True):
@@ -538,6 +559,6 @@ def signature(rects: list[Rect], frames: list[Frame], W: float, H: float) -> tup
             for r in rects:
                 x = W - r.x2 if fx else r.x
                 y = H - r.y2 if fy else r.y
-                sig.append((frames[r.frame].type, round(x, 1), round(y, 1)))
+                sig.append((r.w, r.h, round(x, 1), round(y, 1)))
             variants.append(tuple(sorted(sig)))
     return min(variants)

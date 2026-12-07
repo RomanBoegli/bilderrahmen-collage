@@ -10,6 +10,13 @@ Finds arrangements ("constellations") of our picture frames that fill a roughly
 Not all frames have to be used. The inventory (outer frame sizes and counts) is
 read from `Bilderwand.xlsx` (columns: `Format` as `W x H` in cm, count).
 
+There are two reports in `out/report/`:
+
+* `Bilderwand-existing-frames.pdf` – the 28 existing frames (`Bilderwand.xlsx`, results in `out/<paradigm>/`).
+* `Bilderwand-LOMVIKEN.pdf` – the alternative with all frames replaced by IKEA LOMVIKEN
+  (`Bilderwand-LOMVIKEN.toml`, results in `out/lomviken/`), see
+  [Alternative: LOMVIKEN frames](#alternative-lomviken-frames-scenarios).
+
 ## Setup
 
 ```sh
@@ -75,8 +82,8 @@ Both measures are computed for every layout and shown on its page and in
 with a table of contents:
 
 ```sh
-uv run collage-report                                   # every out/<name>/candidates.json -> out/report/report.pdf
-uv run collage-report out/free-gap out/gap-3 --layouts 16 --top 20
+uv run collage-report --layouts 16 --date 2026-10-25    # every out/<name>/candidates.json -> out/report/Bilderwand-existing-frames.pdf
+uv run collage-report out/free-gap out/gap-3 --layouts 16 --top 20 --name test
 ```
 
 The document has a title page with the inventory and a reading guide, the
@@ -87,7 +94,41 @@ thumbnails of each paradigm's best layout, a combined ranking of all layouts in
 the document with links to their pages, and then one section per paradigm with
 its ranked layouts, one page each. Every paradigm's candidates are placed and
 ranked with the parameters it was searched with (e.g. its slack rule).
-`out/report/report.json` holds the same data machine readable.
+`out/report/Bilderwand-existing-frames.json` holds the same data machine readable
+(`--name` and `--title` change file name and title, `--date` the date on the title page).
+
+## Alternative: LOMVIKEN frames (scenarios)
+
+`Bilderwand-LOMVIKEN.toml` describes a wall where every frame is an IKEA LOMVIKEN and the photos fill
+their frames edge to edge (no passepartout). Instead of measured outer sizes it lists *picture formats*
+with their orientation, and one `outer_offset` (outer size = format + offset in each direction, 1.5 cm
+for LOMVIKEN) – change that one value after measuring a real frame and re-run. Scenarios add optional
+reprints: `S1` the 12 existing photos, `S2` + up to 5 squares reprinted as 32x32, `S3` + up to 9 of the
+13x18 reprinted as 21x30 landscape.
+
+```sh
+uv run collage --inventory Bilderwand-LOMVIKEN.toml --scenario S2 --target 150x100 \
+    --frame-bonus 0 --frame-tiebreak none --reprint-cost 1 --min-frames 8 --gap-min 3 --gap-max 10
+scripts/run_lomviken.sh 75            # all scenarios x targets x paradigms (71 configurations, ~75 min) + report
+uv run collage-scenarios              # out/lomviken/** -> out/report/Bilderwand-LOMVIKEN.pdf
+```
+
+Options added for this (all default to the original behaviour):
+
+* `--inventory FILE` (alias `--xlsx`) takes the Excel sheet or a TOML config; `--scenario NAME` picks a scenario.
+* `--frame-tiebreak none` drops "more frames is better" from the ranking; with `--frame-bonus 0` the
+  number of frames no longer matters at all.
+* `--reprint-cost C` adds C to the cost for every photo that would have to be reprinted, so a reprint is
+  only used where it improves the layout; among equally scored layouts fewer reprints rank first.
+* `--max-frames N` caps the number of frames (with `--min-frames N`: exactly N frames).
+
+`scripts/run_lomviken.sh` runs every scenario for 180x120 and 150x100 with the nine paradigms
+(the fixed-gap one with 5 cm), the baseline for 135x90, 165x110, 165x90 and 180x100, and S1 with exactly
+8–12 frames. `collage-scenarios` then writes one PDF with the inventory and assumptions, a shopping list
+per layout (LOMVIKEN frames per format, reprints, photos left out), the comparison of scenarios, target
+sizes and frame counts, the paradigms (seed check, large-frame check), a combined ranking and the top
+layouts per scenario (1:10 pages as in the other report). A layout found while searching S2/S3 that
+needs no reprint is counted as an S1 layout.
 
 ## How it works
 
